@@ -59,7 +59,7 @@ export function marketBusinesses(rows, entries, preview = true) {
       logo: row.nombre.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase(),
       categoryImage: market.art, commercialImage: guideImages(row).includes(market.image) ? market.image : '',
       action: 'Visitar web del comercio',
-      links: safeLinks(market.links),
+      links: String(row.id) === '14' ? [{ label: 'Ver carta digital', url: 'https://www.utrerapp.com/carta/bar-alonsi/' }, ...safeLinks(market.links).filter(link => link.url !== 'https://www.utrerapp.com/carta/bar-alonsi/')] : safeLinks(market.links),
       demonstration: preview,
       iframeApprovedUrl: integrationStatus(market).ready ? httpsUrl(market.url) : '',
       market: { mode: market.mode, url: market.url, featured: market.featured, promo: market.promo,
