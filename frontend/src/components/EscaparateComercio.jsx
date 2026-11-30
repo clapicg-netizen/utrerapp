@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowDown, ArrowUpRight, Clock, Facebook, Globe, Instagram, MapPin, MessageCircle, Phone, ShieldCheck, ShoppingBag, Utensils } from 'lucide-react';
 import './EscaparateComercio.css';
 
@@ -64,6 +64,8 @@ function videoDetails(value) {
 }
 
 export default function EscaparateComercio({ comercio, archivoLocal }) {
+  const [cartaDigitalVisible, setCartaDigitalVisible] = useState(false);
+  const esBarAlonsi = String(comercio.id) === '14';
   const config = ESCAPARATES.find(({ id }) => id === String(comercio.id));
   const profile = config?.slug === 'digital-gm' ? digitalGm : {};
   const restaurant = config?.restaurante || comercio.categoria === 'Hostelería';
@@ -108,6 +110,9 @@ export default function EscaparateComercio({ comercio, archivoLocal }) {
         <div className="commerce-showcase-intro">
           <p>{profile.intro || comercio.descripcion}</p>
           <div className="commerce-showcase-actions" aria-label="Acciones del comercio">
+            {esBarAlonsi && <button className="commerce-showcase-primary" type="button" aria-expanded={cartaDigitalVisible} onClick={() => setCartaDigitalVisible(value => !value)}>
+              <Utensils size={16} aria-hidden="true" /> {cartaDigitalVisible ? 'Ocultar carta digital' : 'Ver carta digital'}
+            </button>}
             {menu && <button className="commerce-showcase-primary" type="button" onClick={() => jumpTo(menuId)}>
               <Utensils size={16} aria-hidden="true" /> Ver carta <ArrowDown size={17} aria-hidden="true" />
             </button>}
@@ -126,6 +131,12 @@ export default function EscaparateComercio({ comercio, archivoLocal }) {
         {profile.highlights && <ul className="commerce-showcase-highlights">
           {profile.highlights.map(({ icon: Icon, title }) => <li key={title}><Icon size={19} aria-hidden="true" /> {title}</li>)}
         </ul>}
+        {esBarAlonsi && cartaDigitalVisible && <section className="commerce-showcase-menu" aria-label="Carta digital de Bar Alonsi">
+          <h2>Carta digital · Demostración</h2>
+          <p>Consulta los platos, tamaños y precios. Información de muestra pendiente de confirmación con el establecimiento.</p>
+          <iframe title="Carta digital de Bar Alonsi" src="/carta/bar-alonsi/" loading="lazy" style={{ width: '100%', height: 'min(72vh, 760px)', border: '1px solid #e7ded5', borderRadius: '12px', background: '#fbf8f2' }} />
+          <a href="/carta/bar-alonsi/" className="commerce-showcase-menu-link">Abrir carta a pantalla completa</a>
+        </section>}
         {menu && <section className="commerce-showcase-menu" aria-labelledby={menuId}>
           <h2 id={menuId} tabIndex={-1}>Carta</h2>
           <a className="commerce-showcase-menu-link" href={menu} target="_blank" rel="noreferrer">
