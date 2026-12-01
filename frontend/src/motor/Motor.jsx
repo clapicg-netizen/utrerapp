@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CarFront, MapPin, Phone } from 'lucide-react';
 import { motorPreview } from '../lib/supabaseClient';
@@ -6,7 +6,7 @@ import { enlaceExterno, euros, fotoMotor, leerMotor } from './repository';
 import './motor.css';
 
 export const motorEnabled = motorPreview || process.env.REACT_APP_MOTOR === 'true';
-const motorUrl = '/?vista=motor';
+export const motorUrl = '/?vista=motor';
 
 export function MotorEntry() {
   if (!motorEnabled) return null;
@@ -60,6 +60,10 @@ function Escaparate({ comercio, vehiculos }) {
 
 export default function Motor() {
   const consulta = useQuery({ queryKey: ['motor'], queryFn: ({ signal }) => leerMotor({ signal }) });
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (consulta.isSuccess && id) document.getElementById(id)?.scrollIntoView();
+  }, [consulta.isSuccess]);
   return <main className="motor-page">
     <div className="motor-hero">
       <nav className="motor-shell" aria-label="Navegación de Motor"><a href="/">Inicio de UtrerApp</a></nav>

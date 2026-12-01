@@ -1,6 +1,6 @@
 // src/pages/GuiaComercial.jsx
 import React, { useState, useEffect, useRef } from "react";
-import { Search, MapPin, ArrowUpRight, ArrowRight, Store, Utensils, BriefcaseBusiness, HeartPulse, Building2, GraduationCap, LayoutGrid, X } from "lucide-react";
+import { Search, MapPin, ArrowUpRight, ArrowRight, Store, Utensils, BriefcaseBusiness, HeartPulse, Building2, GraduationCap, LayoutGrid, CarFront, X } from "lucide-react";
 import { obtenerComercios } from "../lib/comerciosService";
 import { supabase } from "../lib/supabaseClient";
 import FichaInmobiliaria from "./FichaInmobiliaria";
@@ -8,8 +8,17 @@ import FichaComida from "./FichaComida";
 import EscaparateComercio, { ESCAPARATES } from "../components/EscaparateComercio";
 import LandingComercio from "../components/LandingComercio";
 import FichaComercialEstandar from "../components/FichaComercialEstandar";
+import { motorEnabled, motorUrl } from "../motor/Motor";
 import logo from "./logo-utrera-portada.webp";
 import "./GuiaComercial.css";
+
+function Card({ comercio, abrirFicha, children }) {
+  const className = "commercial-guide__card";
+  if (motorEnabled && comercio.categoria === "Motor") {
+    return <a className={className} href={motorUrl + '#motor-comercio-' + comercio.id}>{children}</a>;
+  }
+  return <button type="button" className={className} onClick={event => abrirFicha(event, comercio)}>{children}</button>;
+}
 
 export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInicial = "" }) {
   const [comercios, setComercios] = useState([]);
@@ -33,7 +42,7 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
   const [fotoAmpliada, setFotoAmpliada] = useState(null);
 
 
-  const categorias = ["Todos", "Hostelería", "Comercio", "Servicios", "Salud y Belleza", "Inmobiliarias", "Formación"];
+  const categorias = ["Todos", "Hostelería", "Comercio", "Servicios", "Salud y Belleza", "Inmobiliarias", "Formación", ...(motorEnabled ? ["Motor"] : [])];
 
   useEffect(() => {
     cargarComercios();
@@ -119,7 +128,7 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
   });
 
   const escaparateSeleccionado = ESCAPARATES.some(({ id }) => id === String(comercioSel?.id));
-  const categoryIcons = [LayoutGrid, Utensils, Store, BriefcaseBusiness, HeartPulse, Building2, GraduationCap];
+  const categoryIcons = [LayoutGrid, Utensils, Store, BriefcaseBusiness, HeartPulse, Building2, GraduationCap, CarFront];
   function abrirFicha(event, comercio) {
     opener.current = event.currentTarget;
     setComercioSel(comercio);
@@ -175,7 +184,7 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
             : comerciosFiltrados.length === 0 ? <div className="commercial-guide__empty"><Store size={28} aria-hidden="true" /><p>No hay establecimientos para esta búsqueda.</p><button type="button" onClick={() => {setBusqueda('');setCategoriaSel('Todos');}}>Ver todos los comercios</button></div>
             : <ul className="commercial-guide__cards">
               {comerciosFiltrados.map((comercio, index) => <li key={comercio.id}>
-                <button type="button" className="commercial-guide__card" onClick={event => abrirFicha(event, comercio)}>
+                <Card comercio={comercio} abrirFicha={abrirFicha}>
                   <div className="commercial-guide__photo">
                     <Store className="commercial-guide__photo-fallback" size={36} aria-hidden="true" />
                     {comercio.portada_url && !['EMPTY','NULL'].includes(comercio.portada_url.trim()) && <img src={comercio.portada_url.trim()} alt="" width="600" height="300" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" onError={event => {event.currentTarget.style.display = 'none';}} />}
@@ -187,7 +196,7 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
                     {comercio.direccion && <p className="commercial-guide__address"><MapPin size={15} aria-hidden="true" /><span>{comercio.direccion}</span></p>}
                     <span className="commercial-guide__card-action">Ver ficha completa <ArrowRight size={18} aria-hidden="true" /></span>
                   </div>
-                </button>
+                </Card>
               </li>)}
             </ul>}
         </section>

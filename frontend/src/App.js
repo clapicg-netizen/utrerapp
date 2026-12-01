@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 
+import { motorEnabled, motorUrl } from './motor/Motor';
 import Home from './pages/Home';
 import MobileNavigation from './components/app/MobileNavigation';
 import DesktopHome from './pages/DesktopHome';
@@ -25,6 +26,7 @@ import Gasolineras from './pages/Gasolineras';
 import CercaniasSevilla from './components/CercaniasSevilla';
 
 import {
+  CarFront,
   Store,
   MessageSquare,
   Home as HomeIcon,
@@ -249,6 +251,13 @@ export default function App() {
               <Store size={18} />
               <span>Guía Comercial</span>
             </button>
+
+            {motorEnabled && (
+              <a href={motorUrl} className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-slate-600 hover:bg-slate-100">
+                <CarFront size={18} aria-hidden="true" />
+                <span>Motor</span>
+              </a>
+            )}
 
             <button
               onClick={() => setPaginaActual('cercanias')}

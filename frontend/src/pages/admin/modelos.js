@@ -1,6 +1,7 @@
+import { motorEnabled } from '../../motor/Motor';
 import { supabase } from '../../lib/supabaseClient';
 
-export const categoriasBase = ['Hostelería', 'Comercio', 'Servicios', 'Salud', 'Salud y Belleza', 'Inmobiliarias', 'Formación', 'Comida a domicilio'];
+export const categoriasBase = ['Hostelería', 'Comercio', 'Servicios', 'Salud', 'Salud y Belleza', 'Inmobiliarias', 'Formación', 'Comida a domicilio', ...(motorEnabled ? ['Motor'] : [])];
 
 export const tiposFicha = [
   ['normal', 'Estándar'],
