@@ -16,7 +16,6 @@ import Conso from './pages/Conso';
 import ConsoPreviewRoute from './conso/ConsoPreviewRoute';
 import { persistentMarket } from './market/config';
 import PanelComercio from './pages/PanelComercio';
-import Admin from './pages/Admin';
 import Tablon from './pages/Tablon';
 import Teatro from './pages/Teatro';
 import Noticias from './pages/Noticias';
@@ -44,6 +43,10 @@ export default function App() {
   const previousPage = useRef(paginaActual);
   const [busquedaGuia, setBusquedaGuia] = useState('');
   const setPaginaActual = useCallback((pagina, busqueda = '') => {
+    if (pagina === 'admin') {
+      window.location.assign('/admin');
+      return;
+    }
     setBusquedaGuia(busqueda);
     setPagina(pagina);
   }, []);
@@ -164,9 +167,6 @@ export default function App() {
 
       case 'tablon':
         return <Tablon setPaginaActual={setPaginaActual} />;
-
-      case 'admin':
-        return <Admin setPaginaActual={setPaginaActual} />;
 
       case 'cercanias':
         return (

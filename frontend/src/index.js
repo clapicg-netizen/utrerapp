@@ -15,10 +15,13 @@ import { retornoRecuperacion } from "@/lib/supabaseClient";
 const params = new URLSearchParams(window.location.search);
 const esAgendaTeatro = params.get('vista') === 'gestor-teatro';
 
-if (!esAgendaTeatro && params.get('vista') !== 'admin-motor' && retornoRecuperacion && window.location.pathname === "/") {
+const antiguoAdminMotor = motorEnabled && params.get('vista') === 'admin-motor' && window.location.pathname === '/';
+
+if (antiguoAdminMotor || (!esAgendaTeatro && retornoRecuperacion && window.location.pathname === '/')) {
   const retorno = new URL(window.location.href);
   retorno.pathname = "/admin";
-  retorno.searchParams.set("recuperar", "1");
+  if (antiguoAdminMotor) retorno.searchParams.delete("vista");
+  if (retornoRecuperacion) retorno.searchParams.set("recuperar", "1");
   window.history.replaceState(window.history.state, "", retorno);
 }
 
@@ -40,12 +43,11 @@ function Page() {
   }
   const view = params.get('vista');
   if (motorEnabled && view === 'motor' && window.location.pathname === '/') return <Motor />;
-  if (motorEnabled && view === 'admin-motor' && window.location.pathname === '/') return <DashboardAdmin motorInicial />;
   if (persistentMarket && window.location.pathname === '/' && (
     view === 'conso' || (params.get('desde') === 'conso' && ['farmacias', 'trenes', 'gasolineras'].includes(view))
   )) return <ConsoPreviewRoute view={view} />;
   if (esAdminMarketLocal) return <MarketAdminPreview />;
-  if (esPanelAdmin || esAgendaTeatro) return <DashboardAdmin soloAgenda={esAgendaTeatro} />;
+  if (esPanelAdmin || esAgendaTeatro) return <DashboardAdmin soloAgenda={esAgendaTeatro} motorInicial={antiguoAdminMotor} />;
   return esMarket ? <MarketEntry /> : <App />;
 }
 

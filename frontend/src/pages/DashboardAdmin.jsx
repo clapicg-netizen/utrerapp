@@ -28,7 +28,7 @@ const modulos = [
   ['agenda', 'Agenda', Calendar, !culturaDB], ['noticias', 'Noticias', Newspaper, true], ['sanidad', 'Sanidad', Activity, true],
   ['usuarios', 'Usuarios', Users, true], ['estadisticas', 'Estadísticas', BarChart3, true],
   ...(marketEnabled ? [['utreramarket', 'UtreraMarket', Store]] : []),
-  ...(motorEnabled ? [['motor', 'Motor', CarFront]] : []),
+  ...(motorEnabled ? [['motor', 'UtrerApp Motor', CarFront]] : []),
   ['configuracion', 'Configuración', Settings, true],
 ];
 
@@ -169,7 +169,12 @@ function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false, motorInicial
           </div> : null)}
         {seccion === 'inicio' && <ResumenAdmin comercios={comercios.data} anuncios={anuncios.data}
           crearComercio={() => navegar('comercios', { fila: null })} crearAnuncio={() => navegar('anuncios', { fila: null })} />}
-        {seccion === 'motor' && <MotorAdmin />}
+        {seccion === 'motor' && <MotorAdmin adminId={adminId} onDirty={setPendiente} onBusy={setOcupado}
+          abrirComercios={() => navegar('comercios', null)}
+          editarConcesionario={id => {
+            const fila = comercios.data?.find(comercio => comercio.id === id);
+            navegar('comercios', fila ? { fila } : null);
+          }} />}
         {seccion === 'utreramarket' && comercios.data && <MarketAdmin rows={comercios.data} />}
         {seccion === 'comercios' && (editor
           ? <EditorComercio ficha={editor.fila} categorias={categorias} adminId={adminId} pendiente={setPendiente}
