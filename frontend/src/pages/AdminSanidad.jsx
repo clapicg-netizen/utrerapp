@@ -1,14 +1,8 @@
 // frontend/src/pages/AdminSanidad.jsx
 import React, { useState } from "react";
-import { ArrowLeft, Save, Lock, KeyRound, Upload, Image as ImageIcon, Plus, Trash2, Video, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Save, Upload, Image as ImageIcon, Plus, Trash2, Video, CheckCircle2 } from "lucide-react";
 
 export default function AdminSanidad({ setPaginaActual, supabase }) {
-  const PIN_SECRETO = "1967"; 
-
-  const [autenticado, setAutenticado] = useState(false);
-  const [pinIngresado, setPinIngresado] = useState("");
-  const [errorPin, setErrorPin] = useState(false);
-
   const [loading, setLoading] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [imagenSubiendo, setImagenSubiendo] = useState(false);
@@ -44,17 +38,6 @@ export default function AdminSanidad({ setPaginaActual, supabase }) {
   });
 
   const [nuevoServicio, setNuevoServicio] = useState({ titulo: "", descripcion: "" });
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (pinIngresado === PIN_SECRETO) {
-      setAutenticado(true);
-      setErrorPin(false);
-    } else {
-      setErrorPin(true);
-      setPinIngresado("");
-    }
-  };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -299,33 +282,6 @@ export default function AdminSanidad({ setPaginaActual, supabase }) {
     }
   };
 
-  if (!autenticado) {
-    return (
-      <div className="max-w-md mx-auto p-4 pt-16 pb-28 space-y-6 font-sans">
-        <div className="bg-slate-900 text-white p-8 shadow-2xl rounded-3xl text-center space-y-5 border border-amber-500/30">
-          <div className="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-2xl flex items-center justify-center mx-auto border border-amber-500/30">
-            <Lock size={30} />
-          </div>
-          <h1 className="text-xl font-black">Acceso Restringido Utrerapp</h1>
-          <form onSubmit={handleLogin} className="space-y-4 pt-2">
-            <input 
-              type="password" 
-              maxLength="6"
-              value={pinIngresado}
-              onChange={(e) => setPinIngresado(e.target.value)}
-              placeholder="••••"
-              className="w-40 text-center text-2xl tracking-widest p-3 bg-slate-950 border border-slate-700 rounded-2xl text-amber-400 mx-auto block font-mono"
-              autoFocus
-            />
-            {errorPin && <p className="text-xs text-rose-400 font-bold">❌ PIN incorrecto.</p>}
-            <button type="submit" className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 p-3.5 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
-              <KeyRound size={16} /> Desbloquear Panel
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="max-w-md mx-auto p-4 pb-28 space-y-6 font-sans">

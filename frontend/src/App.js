@@ -15,7 +15,7 @@ import MenuAgenda from './pages/MenuAgenda';
 import Conso from './pages/Conso';
 import ConsoPreviewRoute from './conso/ConsoPreviewRoute';
 import { persistentMarket } from './market/config';
-import PanelComercio from './pages/PanelComercio';
+import AccesoAdministracion from './pages/AccesoAdministracion';
 import Tablon from './pages/Tablon';
 import Teatro from './pages/Teatro';
 import Noticias from './pages/Noticias';
@@ -97,10 +97,11 @@ export default function App() {
   const renderizarContenidoPrincipal = () => {
     if (comercioIdUrl && paginaActual === 'panel-comercio') {
       return (
-        <PanelComercio
-          comercioId={comercioIdUrl}
-          setPaginaActual={setPaginaActual}
-        />
+        <section className="mx-auto max-w-md space-y-4 p-6">
+          <h1 className="text-xl font-bold">Gestionar ficha comercial</h1>
+          <p>Solicita a la administración de UtrerApp los cambios de tu ficha mientras se habilita el acceso seguro para comerciantes.</p>
+          <button type="button" className="underline" onClick={() => setPaginaActual('market')}>Volver a la Guía Comercial</button>
+        </section>
       );
     }
 
@@ -135,10 +136,9 @@ export default function App() {
 
       case 'admin-sanidad':
         return (
-          <AdminSanidad
-            setPaginaActual={setPaginaActual}
-            supabase={supabase}
-          />
+          <AccesoAdministracion>
+            {() => <AdminSanidad setPaginaActual={setPaginaActual} supabase={supabase} />}
+          </AccesoAdministracion>
         );
 
       case 'agenda-gestiones':

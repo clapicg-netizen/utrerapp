@@ -1,10 +1,12 @@
 // src/lib/comerciosService.js
 import { supabase } from "./supabaseClient";
 
+export const columnasComercio = "id,created_at,nombre,descripcion,categoria,carta_pdf_url,oferta_flash,horario_texto,video_story_url,galeria_urls,destacado,direccion,subcategoria,whatsapp,telefono,portada_url,logo_url,tienda_url,instagram_username,facebook_url,tiktok_username,web_url,tipo_ficha,datos_especiales,correo_comercial";
+
 export const comerciosService = {
   async get(endpoint) {
     const table = endpoint.replace(/^\//, "");
-    const { data, error } = await supabase.from(table).select("*");
+    const { data, error } = await supabase.from(table).select(table === "comercios_utrera" ? columnasComercio : "*");
     if (error) throw error;
     return { data };
   },
@@ -34,10 +36,8 @@ const limpiarDatosComercio = (formData) => {
     datosLimpios.web_url = datosLimpios.sitio_web;
     delete datosLimpios.sitio_web;
   }
-  if (datosLimpios.pin !== undefined) {
-    datosLimpios.pin_acceso = datosLimpios.pin;
-    delete datosLimpios.pin;
-  }
+  delete datosLimpios.pin;
+  delete datosLimpios.pin_acceso;
 
   return datosLimpios;
 };
@@ -47,7 +47,7 @@ const limpiarDatosComercio = (formData) => {
 // 1. Obtener todos los comercios
 export const obtenerComercios = async (categoria = 'Todos') => {
   try {
-    let query = supabase.from('comercios_utrera').select('*').order('created_at', { ascending: false });
+    let query = supabase.from('comercios_utrera').select(columnasComercio).order('created_at', { ascending: false });
     
     if (categoria && categoria !== 'Todos') {
       query = query.eq('categoria', categoria);
@@ -72,7 +72,7 @@ export const crearComercio = async (formData) => {
     const { data, error } = await supabase
       .from('comercios_utrera')
       .insert([datosSaneados])
-      .select();
+      .select(columnasComercio);
 
     if (error) {
       console.error("Error Supabase al crear comercio:", error.message);
@@ -93,7 +93,7 @@ export const actualizarComercio = async (id, _pin, formData) => {
       .from('comercios_utrera')
       .update(datosSaneados)
       .eq('id', id)
-      .select()
+      .select(columnasComercio)
       .single();
 
     if (error) {

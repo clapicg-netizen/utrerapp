@@ -192,7 +192,6 @@ export default function EditorComercio({ ficha, categorias, adminId, pendiente, 
               onChange={event => setFormulario(actual => ({ ...actual, destacado: event.target.checked }))} /> Comercio destacado</label>
           </>}
           {activa === 5 && <>
-            <Campo etiqueta="PIN del comercio" inputMode="numeric" {...campo('pin_acceso')} />
             <Campo etiqueta="Datos especiales de la ficha (JSON)" multilinea ancho spellCheck={false} {...campo('datos_especiales_json')} />
           </>}
         </div>

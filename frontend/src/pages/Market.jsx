@@ -1,4 +1,5 @@
 // src/pages/Market.jsx
+import { columnasComercio } from '../lib/comerciosService';
 import React, { useState, useEffect } from "react";
 import { Phone, Navigation, Search, MapPin, FileText, Video } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
@@ -56,7 +57,7 @@ export default function Market() {
           tabla = 'especial2_comida';
         }
 
-        let query = supabase.from(tabla).select('*');
+        let query = supabase.from(tabla).select(tabla === 'comercios_utrera' ? columnasComercio : '*');
         if (categoriaSel && categoriaSel !== "Todos" && !categoriaSel.includes("Especial")) {
           query = query.eq('categoria', categoriaSel);
         }

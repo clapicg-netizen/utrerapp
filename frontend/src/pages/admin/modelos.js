@@ -1,4 +1,5 @@
 import { motorEnabled } from '../../motor/Motor';
+import { columnasComercio } from '../../lib/comerciosService';
 import { supabase } from '../../lib/supabaseClient';
 
 export const categoriasBase = ['Hostelería', 'Comercio', 'Servicios', 'Salud', 'Salud y Belleza', 'Inmobiliarias', 'Formación', 'Comida a domicilio', ...(motorEnabled ? ['Motor'] : [])];
@@ -14,7 +15,7 @@ export const fichaInicial = {
   direccion: '', telefono: '', whatsapp: '', correo_comercial: '', horario_texto: '', descripcion: '',
   web_url: '', tienda_url: '', instagram_url: '', facebook_url: '', tiktok_url: '',
   oferta_flash: '', portada_url: '', logo_url: '', carta_pdf_url: '',
-  galeria_urls: [], video_story_url: '', destacado: true, pin_acceso: '1234',
+  galeria_urls: [], video_story_url: '', destacado: true,
   datos_especiales_json: '',
 };
 
@@ -81,7 +82,7 @@ export async function leerFilas(tabla, signal) {
   const filas = [];
   const limite = 500;
   for (let desde = 0; ; desde += limite) {
-    const { data, error } = await supabase.from(tabla).select('*').order('id').range(desde, desde + limite - 1).abortSignal(signal);
+    const { data, error } = await supabase.from(tabla).select(tabla === 'comercios_utrera' ? columnasComercio : '*').order('id').range(desde, desde + limite - 1).abortSignal(signal);
     if (error) throw error;
     filas.push(...data);
     if (data.length < limite) return filas;

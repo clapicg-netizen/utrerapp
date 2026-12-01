@@ -66,7 +66,7 @@ export default function Tablon({ setPaginaActual }) {
       fetchAnuncios();
     } catch (err) {
       console.error('Error al publicar anuncio:', err);
-      alert('Hubo un error al publicar el anuncio. Comprueba la tabla de Supabase.');
+      alert(err.code === 'PT429' ? 'Hay demasiadas publicaciones recientes. Inténtalo más tarde.' : 'No se pudo publicar el anuncio. Revisa los datos e inténtalo de nuevo.');
     } finally {
       setEnviando(false);
     }
