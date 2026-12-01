@@ -30,4 +30,8 @@ export function fotoMotor(value) {
     ? value : enlaceExterno(value);
 }
 
-export const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+export function formatoEuros(precio) {
+  const [entero, decimales] = Number(precio).toFixed(2).split('.');
+  const agrupado = entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${agrupado}${decimales === '00' ? '' : ',' + decimales} €`;
+}

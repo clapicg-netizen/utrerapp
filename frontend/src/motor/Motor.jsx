@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CarFront, MapPin, Phone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CarFront, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { motorPreview } from '../lib/supabaseClient';
-import { enlaceExterno, euros, fotoMotor, leerMotor } from './repository';
+import { enlaceExterno, formatoEuros, fotoMotor, leerMotor } from './repository';
 import './motor.css';
 
 export const motorEnabled = motorPreview || process.env.REACT_APP_MOTOR === 'true';
@@ -12,7 +12,8 @@ export function MotorEntry() {
   if (!motorEnabled) return null;
   return <a className="motor-entry" href={motorUrl}>
     <CarFront aria-hidden="true" size={24} />
-    <span><strong>Motor</strong><small>Concesionarios y vehículos de ocasión</small></span>
+    <span><strong>UtrerApp Motor</strong><small>Concesionarios y vehículos de ocasión</small></span>
+    <ArrowRight className="motor-entry-arrow" aria-hidden="true" size={20} />
   </a>;
 }
 
@@ -24,7 +25,7 @@ function Vehiculo({ ficha }) {
     <div>
       <h3>{ficha.nombre}</h3>
       {ficha.caracteristicas && <p>{ficha.caracteristicas}</p>}
-      <p className="motor-price">{ficha.precio == null ? 'Consultar precio' : euros.format(ficha.precio)}</p>
+      <p className="motor-price">{ficha.precio == null ? 'Consultar precio' : formatoEuros(ficha.precio)}</p>
       {enlace && <a className="motor-vehicle-link" href={enlace} target="_blank" rel="noreferrer">Ver ficha en el concesionario</a>}
     </div>
   </article>;
@@ -45,7 +46,7 @@ function Escaparate({ comercio, vehiculos }) {
         {comercio.direccion && <p className="motor-address"><MapPin aria-hidden="true" size={18} /> {comercio.direccion}</p>}
         <div className="motor-actions">
           {telefono && <a href={'tel:' + telefono}><Phone aria-hidden="true" size={17} /> Llamar</a>}
-          {whatsapp && <a href={'https://wa.me/' + whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>}
+          {/^[1-9]\d{7,14}$/.test(whatsapp || '') && <a href={'https://wa.me/' + whatsapp} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true" size={17} /> WhatsApp</a>}
           {web && <a href={web} target="_blank" rel="noreferrer">Catálogo del concesionario</a>}
         </div>
       </div>
@@ -66,7 +67,7 @@ export default function Motor() {
   }, [consulta.isSuccess]);
   return <main className="motor-page">
     <div className="motor-hero">
-      <nav className="motor-shell" aria-label="Navegación de Motor"><a href="/">Inicio de UtrerApp</a></nav>
+      <nav className="motor-shell" aria-label="Navegación de Motor"><a href="/"><ArrowLeft size={17} aria-hidden="true" /> Volver a UtrerApp</a></nav>
       <div className="motor-shell motor-heading">
         <CarFront size={34} aria-hidden="true" />
         <h1>UtrerApp Motor</h1>

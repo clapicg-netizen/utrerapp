@@ -16,6 +16,30 @@ export default function MotorAdmin() {
     const { name, value, checked, type } = event.target;
     setFicha(actual => ({ ...actual, [name]: type === 'checkbox' ? checked : value }));
   }
+  async function actualizarListados() {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ['admin', 'motor'] }),
+      client.invalidateQueries({ queryKey: ['motor'] }),
+    ]);
+  }
+
+  async function eliminar() {
+    if (!window.confirm(`¿Eliminar definitivamente «${ficha.nombre}»? Puedes ocultarlo desmarcando «Mostrar en el escaparate».`)) return;
+    setGuardando(true);
+    setMensaje('');
+    try {
+      const { error } = await supabase.from('motor_vehiculos').delete().eq('id', ficha.id).select('id').single();
+      if (error) throw error;
+      setFicha(inicial);
+      setMensaje('Vehículo eliminado.');
+      await actualizarListados();
+    } catch {
+      setMensaje('No se pudo eliminar el vehículo. Comprueba tus permisos e inténtalo de nuevo.');
+    } finally {
+      setGuardando(false);
+    }
+  }
+
   async function guardar(event) {
     event.preventDefault();
     const { id, ...datos } = ficha;
@@ -39,10 +63,7 @@ export default function MotorAdmin() {
       if (error) throw error;
       setFicha(inicial);
       setMensaje('Vehículo guardado.');
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ['admin', 'motor'] }),
-        client.invalidateQueries({ queryKey: ['motor'] }),
-      ]);
+      await actualizarListados();
     } catch {
       setMensaje('No se pudo guardar el vehículo. Comprueba los datos y vuelve a intentarlo.');
     } finally {
@@ -81,7 +102,10 @@ export default function MotorAdmin() {
           <label><input name="publicado" type="checkbox" checked={ficha.publicado} onChange={cambiar} /> Mostrar en el escaparate</label>
           <div className="flex flex-wrap gap-3">
             <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">Guardar vehículo</button>
-            {ficha.id && <button type="button" onClick={() => { setFicha(inicial); setMensaje(''); }}>Cancelar edición</button>}
+            {ficha.id && <>
+              <button type="button" onClick={() => { setFicha(inicial); setMensaje(''); }}>Cancelar edición</button>
+              <button type="button" className="rounded-lg border border-red-300 px-3 py-2 font-semibold text-red-800" onClick={eliminar}>Eliminar vehículo</button>
+            </>}
           </div>
         </fieldset>
       </form>}

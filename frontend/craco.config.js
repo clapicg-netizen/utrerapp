@@ -4,6 +4,9 @@ require("dotenv").config();
 
 if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "revision/utrerapp-motor") {
   process.env.REACT_APP_MOTOR_PREVIEW = "true";
+  process.env.REACT_APP_UTRERAMARKET = "true";
+  process.env.REACT_APP_CULTURA_SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL || "";
+  process.env.REACT_APP_CULTURA_SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY || "";
 }
 
 
