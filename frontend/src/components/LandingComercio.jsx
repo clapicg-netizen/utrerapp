@@ -1,6 +1,7 @@
 // frontend/src/components/LandingComercio.jsx
 import React, { useState } from 'react';
 import { Globe, ShoppingBag, MessageCircle, Phone, MapPin, Sparkles, ArrowRight, Navigation, LayoutGrid, Info, Layers, Film } from 'lucide-react';
+import EnlaceCorreoComercial from "./EnlaceCorreoComercial";
 
 export default function LandingComercio({ comercio }) {
   // Estado para la pestaña activa ("general", "catalogo", "contacto")
@@ -270,6 +271,8 @@ export default function LandingComercio({ comercio }) {
               <Phone size={16} className="text-emerald-600" /> Llamar
             </a>
           )}
+          <EnlaceCorreoComercial correo={comercio.correo_comercial} size={16}
+            className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-2 border border-slate-200 transition" />
         </div>
 
       </div>

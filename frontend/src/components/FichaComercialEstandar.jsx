@@ -1,5 +1,6 @@
 import React from "react";
 import { Image, MapPin, Phone } from "lucide-react";
+import EnlaceCorreoComercial from "./EnlaceCorreoComercial";
 
 const obtenerPortadaValida = (url) => {
     if (url && typeof url === 'string' && url.trim() !== "" && url !== "EMPTY" && url !== "NULL") {
@@ -170,6 +171,8 @@ export default function FichaComercialEstandar({ comercio, ampliarFoto }) {
             <Phone size={14} className="text-emerald-600" /> Llamar
           </a>
         )}
+        <EnlaceCorreoComercial correo={comercio.correo_comercial} size={14}
+          className="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5" />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { Eye, Save, Trash2 } from 'lucide-react';
 import { actualizarComercio, crearComercio, subirArchivoComercio } from '../../lib/comerciosService';
 import { Aviso, Campo, Imagen } from './Controles';
 import { cargarFicha, medios, prepararFicha, tiposFicha } from './modelos';
+import { esCorreoComercialValido } from '../../lib/correoComercial';
 import VistaFicha from './VistaFicha';
 
 const pestanas = ['Datos generales', 'Contacto', 'Web y redes sociales', 'Multimedia', 'Promoción', 'Configuración de ficha'];
@@ -48,6 +49,12 @@ export default function EditorComercio({ ficha, categorias, adminId, pendiente, 
     if (!formulario.nombre.trim() || !formulario.categoria) {
       setActiva(0);
       setMensaje({ error: true, texto: 'Indica el nombre y la categoría del comercio.' });
+      return null;
+    }
+    const correo = formulario.correo_comercial.trim();
+    if (correo && !esCorreoComercialValido(correo)) {
+      setActiva(1);
+      setMensaje({ error: true, texto: 'Introduce un correo electrónico comercial válido o deja el campo vacío.' });
       return null;
     }
     try {
@@ -144,6 +151,11 @@ export default function EditorComercio({ ficha, categorias, adminId, pendiente, 
           {activa === 1 && <>
             <Campo etiqueta="Teléfono" type="tel" {...campo('telefono')} />
             <Campo etiqueta="WhatsApp" type="tel" {...campo('whatsapp')} />
+            <Campo etiqueta="Correo electrónico comercial" type="email" autoComplete="off" maxLength={254} ancho
+              aria-describedby="correo-comercial-ayuda" {...campo('correo_comercial')} />
+            <p id="correo-comercial-ayuda" className="admin-wide text-sm text-slate-600">
+              Opcional. Se muestra en la ficha pública. Deja el campo vacío para quitarlo.
+            </p>
             <Campo etiqueta="Horarios" multilinea ancho {...campo('horario_texto')} />
           </>}
           {activa === 2 && [

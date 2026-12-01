@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUpRight, Clock, Facebook, Globe, Instagram, MapPin, MessageCircle, Phone, ShieldCheck, ShoppingBag, Utensils } from 'lucide-react';
+import EnlaceCorreoComercial from "./EnlaceCorreoComercial";
 import './EscaparateComercio.css';
 
 export const DIGITAL_GM_ID = '13';
@@ -121,6 +122,7 @@ export default function EscaparateComercio({ comercio, archivoLocal }) {
             </button>}
             {whatsapp && <a href={'https://wa.me/' + whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /> WhatsApp</a>}
             {phone && <a href={'tel:+' + phone}><Phone size={16} aria-hidden="true" /> Llamar</a>}
+            <EnlaceCorreoComercial correo={comercio.correo_comercial} size={17} />
             {map && <button type="button" onClick={() => jumpTo(detailsId)}><MapPin size={17} aria-hidden="true" /> Ubicación</button>}
             {shop && <a href={shop} target="_blank" rel="noreferrer"><ShoppingBag size={17} aria-hidden="true" /> Tienda online <ArrowUpRight size={13} aria-hidden="true" /></a>}
             {facebook && <a href={facebook} target="_blank" rel="noreferrer"><Facebook size={17} aria-hidden="true" /> Facebook <ArrowUpRight size={13} aria-hidden="true" /></a>}

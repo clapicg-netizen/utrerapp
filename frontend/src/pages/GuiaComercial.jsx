@@ -1,3 +1,4 @@
+import EnlaceCorreoComercial from "../components/EnlaceCorreoComercial";
 // src/pages/GuiaComercial.jsx
 import React, { useState, useEffect, useRef } from "react";
 import { Search, MapPin, ArrowUpRight, ArrowRight, Store, Utensils, BriefcaseBusiness, HeartPulse, Building2, GraduationCap, LayoutGrid, CarFront, X } from "lucide-react";
@@ -221,10 +222,16 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
                 {escaparateSeleccionado ? (
                   <EscaparateComercio comercio={comercioSel} />
                 ) : comercioSel.tipo_ficha === 'especial1' ? (
-                  <FichaInmobiliaria negocioId={comercioSel.id} />
+                  <>
+                    <EnlaceCorreoComercial correo={comercioSel.correo_comercial} className="mb-3 inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200" />
+                    <FichaInmobiliaria negocioId={comercioSel.id} />
+                  </>
                 ) : comercioSel.tipo_ficha === 'especial2' ? (
                   /* SI ES FICHA ESPECIAL 2 (COMIDA) */
-                  <FichaComida negocioId={comercioSel.id} />
+                  <>
+                    <EnlaceCorreoComercial correo={comercioSel.correo_comercial} className="mb-3 inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200" />
+                    <FichaComida negocioId={comercioSel.id} />
+                  </>
                 ) : comercioSel.subcategoria && comercioSel.subcategoria.toLowerCase().includes('landing') ? (
                   /* SI LA SUBCATEGORÍA CONTIENE "LANDING" */
                   <div className="space-y-4">

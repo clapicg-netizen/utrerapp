@@ -1,3 +1,4 @@
+import EnlaceCorreoComercial from "../../components/EnlaceCorreoComercial";
 import React, { useState } from 'react';
 import EscaparateComercio, { ESCAPARATES } from '../../components/EscaparateComercio';
 import FichaComercialEstandar from '../../components/FichaComercialEstandar';
@@ -14,7 +15,10 @@ export default function VistaFicha({ ficha, archivoLocal, cerrar }) {
   if (escaparate) contenido = <EscaparateComercio comercio={ficha} archivoLocal={archivoLocal} />;
   else if (especial) {
     const Ficha = ficha.tipo_ficha === 'especial1' ? FichaInmobiliaria : FichaComida;
-    contenido = <Ficha negocioId={ficha.id} borrador={ficha} />;
+    contenido = <>
+      <EnlaceCorreoComercial correo={ficha.correo_comercial} className="mb-3 inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200" />
+      <Ficha negocioId={ficha.id} borrador={ficha} />
+    </>;
   } else if (ficha.subcategoria?.toLowerCase().includes('landing')) {
     contenido = <LandingComercio comercio={ficha} />;
   } else {

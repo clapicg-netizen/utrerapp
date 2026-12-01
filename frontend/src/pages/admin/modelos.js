@@ -11,7 +11,7 @@ export const tiposFicha = [
 
 export const fichaInicial = {
   nombre: '', categoria: 'Hostelería', subcategoria: '', tipo_ficha: 'normal',
-  direccion: '', telefono: '', whatsapp: '', horario_texto: '', descripcion: '',
+  direccion: '', telefono: '', whatsapp: '', correo_comercial: '', horario_texto: '', descripcion: '',
   web_url: '', tienda_url: '', instagram_url: '', facebook_url: '', tiktok_url: '',
   oferta_flash: '', portada_url: '', logo_url: '', carta_pdf_url: '',
   galeria_urls: [], video_story_url: '', destacado: true, pin_acceso: '1234',
@@ -44,6 +44,7 @@ export function prepararFicha(formulario) {
     ...ficha,
     ...Object.fromEntries(camposUrl.map(campo => [campo, ficha[campo].trim() || null])),
     nombre: ficha.nombre.trim(),
+    correo_comercial: ficha.correo_comercial.trim() || null,
     galeria_urls: ficha.galeria_urls.map(url => url.trim()).filter(Boolean),
     datos_especiales: datos_especiales_json.trim() ? JSON.parse(datos_especiales_json) : null,
   };
