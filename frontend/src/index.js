@@ -1,3 +1,4 @@
+import Motor, { motorEnabled } from "@/motor/Motor";
 import ConsoPreviewRoute, { consoPreviewViews } from "@/conso/ConsoPreviewRoute";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -14,7 +15,7 @@ import { retornoRecuperacion } from "@/lib/supabaseClient";
 const params = new URLSearchParams(window.location.search);
 const esAgendaTeatro = params.get('vista') === 'gestor-teatro';
 
-if (!esAgendaTeatro && retornoRecuperacion && window.location.pathname === "/") {
+if (!esAgendaTeatro && params.get('vista') !== 'admin-motor' && retornoRecuperacion && window.location.pathname === "/") {
   const retorno = new URL(window.location.href);
   retorno.pathname = "/admin";
   retorno.searchParams.set("recuperar", "1");
@@ -38,6 +39,8 @@ function Page() {
     return esMarket ? <MarketEntry /> : <MarketPreviewHome />;
   }
   const view = params.get('vista');
+  if (motorEnabled && view === 'motor' && window.location.pathname === '/') return <Motor />;
+  if (motorEnabled && view === 'admin-motor' && window.location.pathname === '/') return <DashboardAdmin motorInicial />;
   if (persistentMarket && window.location.pathname === '/' && (
     view === 'conso' || (params.get('desde') === 'conso' && ['farmacias', 'trenes', 'gasolineras'].includes(view))
   )) return <ConsoPreviewRoute view={view} />;

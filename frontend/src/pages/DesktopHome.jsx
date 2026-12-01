@@ -1,3 +1,4 @@
+import { MotorEntry } from '../motor/Motor';
 import ConsoHomeCard from '../conso/ConsoHomeCard';
 import { MarketBanner } from '../market/MarketEntry';
 import { consoRedesign, marketEnabled } from '../market/config';
@@ -87,6 +88,7 @@ export default function DesktopHome({ onNavigate }) {
         <main className="desktop-home-shell desktop-home-body">
           {consoRedesign && <ConsoHomeCard searchExpanded onOpen={() => open('conso')} onSearch={value => open('market', value)} />}
           {marketEnabled && <MarketBanner />}
+          <MotorEntry />
           <section className="desktop-home-section" aria-labelledby="desktop-home-featured">
             <h2 id="desktop-home-featured">Accesos directos</h2>
             <div className="desktop-home-featured">

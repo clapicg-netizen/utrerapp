@@ -1,9 +1,11 @@
+import MotorAdmin from '../motor/MotorAdmin';
+import { motorEnabled } from '../motor/Motor';
 import MarketAdmin from '../market/MarketAdmin';
 import { marketEnabled } from '../market/config';
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Activity, BarChart3, Calendar, ChevronRight, LayoutDashboard, LogOut,
+  Activity, BarChart3, Calendar, CarFront, ChevronRight, LayoutDashboard, LogOut,
   Megaphone, Menu, Newspaper, Settings, Store, Users, X,
 } from 'lucide-react';
 import { eliminarComercio } from '../lib/comerciosService';
@@ -26,18 +28,19 @@ const modulos = [
   ['agenda', 'Agenda', Calendar, !culturaDB], ['noticias', 'Noticias', Newspaper, true], ['sanidad', 'Sanidad', Activity, true],
   ['usuarios', 'Usuarios', Users, true], ['estadisticas', 'Estadísticas', BarChart3, true],
   ...(marketEnabled ? [['utreramarket', 'UtreraMarket', Store]] : []),
+  ...(motorEnabled ? [['motor', 'Motor', CarFront]] : []),
   ['configuracion', 'Configuración', Settings, true],
 ];
 
-export default function DashboardAdmin({ soloAgenda = false }) {
+export default function DashboardAdmin({ soloAgenda = false, motorInicial = false }) {
   if (soloAgenda && culturaPruebas) return <Panel soloAgenda />;
   return <AccesoAdministracion>
-    {(salir, mensajeAcceso, adminId) => <Panel salir={salir} mensajeAcceso={mensajeAcceso} adminId={adminId} />}
+    {(salir, mensajeAcceso, adminId) => <Panel salir={salir} mensajeAcceso={mensajeAcceso} adminId={adminId} motorInicial={motorInicial} />}
   </AccesoAdministracion>;
 }
 
-function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false }) {
-  const [seccion, setSeccion] = useState(soloAgenda ? 'agenda' : 'inicio');
+function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false, motorInicial = false }) {
+  const [seccion, setSeccion] = useState(soloAgenda ? 'agenda' : motorInicial ? 'motor' : 'inicio');
   const [menu, setMenu] = useState(false);
   const [editor, setEditor] = useState(null);
   const [pendiente, setPendiente] = useState(false);
@@ -50,7 +53,7 @@ function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false }) {
   const comercios = useQuery({ enabled: !soloAgenda, queryKey: ['administracion', adminId, 'comercios'], queryFn: ({ signal }) => leerFilas('comercios_utrera', signal) });
   const anuncios = useQuery({ enabled: !soloAgenda, queryKey: ['administracion', adminId, 'anuncios'], queryFn: ({ signal }) => leerFilas('anuncios', signal) });
   const [, titulo, Icono, sinDesarrollar] = modulos.find(([id]) => id === seccion);
-  const categorias = [...new Set([...categoriasBase, ...(comercios.data || []).map(fila => fila.categoria).filter(Boolean)])];
+  const categorias = [...new Set([...categoriasBase, ...(motorEnabled ? ['Motor'] : []), ...(comercios.data || []).map(fila => fila.categoria).filter(Boolean)])];
 
   useEffect(() => {
     if (!pendiente && !ocupado) return;
@@ -166,6 +169,7 @@ function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false }) {
           </div> : null)}
         {seccion === 'inicio' && <ResumenAdmin comercios={comercios.data} anuncios={anuncios.data}
           crearComercio={() => navegar('comercios', { fila: null })} crearAnuncio={() => navegar('anuncios', { fila: null })} />}
+        {seccion === 'motor' && <MotorAdmin />}
         {seccion === 'utreramarket' && comercios.data && <MarketAdmin rows={comercios.data} />}
         {seccion === 'comercios' && (editor
           ? <EditorComercio ficha={editor.fila} categorias={categorias} adminId={adminId} pendiente={setPendiente}

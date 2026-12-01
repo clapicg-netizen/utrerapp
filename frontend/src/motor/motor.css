@@ -1,0 +1,57 @@
+.motor-entry {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .8rem 1rem;
+  margin: .65rem 0;
+  border: 1px solid #e6d7cd;
+  border-radius: .9rem;
+  background: #fffaf5;
+  color: #692f27;
+  text-decoration: none;
+}
+.motor-entry span { display: grid; }
+.motor-entry small { font-size: .875rem; color: #51403b; }
+.motor-entry:hover { border-color: #963e32; }
+.motor-page { min-height: 100vh; background: #f7f5f2; color: #292421; }
+.motor-page a:focus-visible, .motor-entry:focus-visible {
+  outline: 3px solid #cf7857;
+  outline-offset: 3px;
+}
+.motor-shell { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; }
+.motor-hero { background: linear-gradient(120deg, #261f23, #562b2b 75%, #762e23); color: #fff8f1; }
+.motor-hero nav { padding-top: 1rem; }
+.motor-hero nav a { text-decoration: underline; text-underline-offset: .25em; }
+.motor-heading { padding-block: clamp(2rem, 5vw, 4rem); }
+.motor-heading svg { color: #ffcba7; margin-bottom: .65rem; }
+.motor-heading h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; font-weight: 850; }
+.motor-heading p { margin-top: .6rem; font-size: 1.05rem; }
+.motor-content { padding-block: 1.5rem; }
+.motor-showroom {
+  border-radius: 1.15rem;
+  background: white;
+  border: 1px solid #e6ded6;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.motor-dealer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.motor-dealer > img { width: 100%; aspect-ratio: 3 / 2; height: 100%; object-fit: cover; }
+.motor-dealer-content { padding: clamp(1.05rem, 3vw, 2rem); align-self: center; display: grid; gap: .75rem; }
+.motor-dealer-content h2 { font-size: clamp(1.5rem, 4vw, 2.45rem); line-height: 1.14; font-weight: 800; }
+.motor-category { color: #842e20; font-size: .9rem; font-weight: 700; }
+.motor-address, .motor-actions, .motor-actions a { display: flex; align-items: center; gap: .5rem; }
+.motor-address svg { flex: 0 0 auto; }
+.motor-actions { flex-wrap: wrap; }
+.motor-actions a { min-height: 44px; padding: .5rem .85rem; border-radius: .6rem; border: 1px solid #dfc5b6; color: #752f24; font-weight: 650; }
+.motor-actions a[href^="tel"] { background: #752f24; color: white; }
+.motor-actions a:hover { text-decoration: underline; }
+.motor-catalog { padding: clamp(1.05rem, 3vw, 2rem); border-top: 1px solid #e6ded6; }
+.motor-catalog > h3 { font-size: 1.35rem; font-weight: 800; }
+.motor-catalog > p { margin: .35rem 0 1rem; color: #62524b; }
+.motor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 1rem; }
+.motor-vehicle { border: 1px solid #e6ded6; border-radius: .8rem; overflow: hidden; }
+.motor-vehicle img { width: 100%; aspect-ratio: 1.8; object-fit: cover; background: #ebe6df; }
+.motor-vehicle > div { padding: .85rem; display: grid; gap: .4rem; }
+.motor-vehicle h3, .motor-price { font-weight: 750; }
+.motor-vehicle-link { color: #752f24; text-decoration: underline; text-underline-offset: .2em; }
+.motor-footer { padding-block: .5rem; color: #645550; }

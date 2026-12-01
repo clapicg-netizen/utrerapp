@@ -1,9 +1,17 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = 'https://gzvybwvrkplbipkzkjwg.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6dnlid3Zya3BsYmlwa3prandnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MTYyNDUsImV4cCI6MjEwODA5MjI0NX0.WJQ_w9C7I5_DQg1clzoJ2zUB9oemnJXmjwisx9gW6Xw';
-
 const fragment = new URLSearchParams(window.location.hash.slice(1));
 export const retornoRecuperacion = fragment.get('type') === 'recovery';
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+export const motorPreview = process.env.REACT_APP_MOTOR_PREVIEW === 'true'
+  && !/^(?:www\.)?utrerapp\.com$/.test(window.location.hostname);
+
+const url = process.env.REACT_APP_SUPABASE_URL;
+const anonKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
+const testUrl = 'https://bkpusgqsatyymqbisjcv.supabase.co';
+
+if (motorPreview && url !== testUrl) {
+  throw new Error('Motor requiere el proyecto Supabase de pruebas.');
+}
+
+export const supabase = createClient(url, anonKey);
