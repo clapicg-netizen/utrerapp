@@ -1,9 +1,10 @@
+import { motorEnabled, motorUrl } from '../motor/Motor';
 import ConsoHomeCard from '../conso/ConsoHomeCard';
 import { MarketBanner } from '../market/MarketEntry';
 import { consoRedesign, marketEnabled } from '../market/config';
 import React, { useEffect, useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, Building2, CalendarDays, Fuel, HeartPulse,
+  ArrowRight, ArrowUpRight, Building2, CalendarDays, CarFront, Fuel, HeartPulse,
   Landmark, MapPin, MessageCircle, Newspaper, ParkingSquare, Pill, Search,
   ShoppingBag, Stethoscope, Train, UtensilsCrossed, Wrench,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ const priorityServices = [
 
 const otherServices = [
   { label: 'Comercio local', icon: ShoppingBag, view: 'market' },
+  ...(motorEnabled ? [{ label: 'UtrerApp Motor', icon: CarFront, view: 'motor' }] : []),
   { label: 'Visita Utrera', icon: Landmark, view: 'que-ver' },
   { label: 'Titulares y TV Utrera', icon: Newspaper, view: 'noticias' },
   { label: 'Gestiones y teléfonos útiles', icon: Building2, view: 'agenda-gestiones' },
@@ -77,6 +79,14 @@ export default function Home({ setPaginaActual }) {
     loadAds();
     return () => controller.abort();
   }, []);
+
+  function openOtherService(view) {
+    if (view === 'motor') {
+      window.location.assign(motorUrl);
+      return;
+    }
+    setPaginaActual(view);
+  }
 
   function submitSearch(event) {
     event.preventDefault();
@@ -138,7 +148,7 @@ export default function Home({ setPaginaActual }) {
         <h2 id="mobile-home-other">Otros servicios</h2>
         <ul className="mobile-home__list mobile-home__directory">
           {otherServices.map(service => (
-            <li key={service.view}><ServiceCard service={service} onNavigate={setPaginaActual} /></li>
+            <li key={service.view}><ServiceCard service={service} onNavigate={openOtherService} /></li>
           ))}
         </ul>
       </section>
