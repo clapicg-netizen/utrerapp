@@ -181,7 +181,11 @@ function detail(store) {
     ['WhatsApp',store.whatsapp && 'https://wa.me/' + String(store.whatsapp).replace(/\D/g,'')],
     ['Teléfono',store.telefono && 'tel:' + String(store.telefono).replace(/[^\d+]/g,'')],
   ];
-  const contacts = contact.map(([label,href]) => href ? `<a class="outline" href="${escape(href)}">${label}</a>` : '').join('') + specialLinks(store.links);
+  const correo = store.correoHref?.startsWith('mailto:') ? `<a class="outline market-contact-email" href="${escape(store.correoHref)}">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/></svg>
+    Correo electrónico
+  </a>` : '';
+  const contacts = contact.map(([label,href]) => href ? `<a class="outline" href="${escape(href)}">${label}</a>` : '').join('') + correo + specialLinks(store.links);
   return `<section class="shell section"><a class="back" href="#comercios">Volver a comercios</a><div class="detail">${visual(store)}<div class="stack"><p class="eyebrow">${escape(store.categoria)} · Escaparate</p><h1>${escape(store.nombre)}</h1><p>${escape(store.descripcion)}</p><p class="muted">${escape(store.direccion)}</p>
   ${online || showIntegratedAction ? `<div class="actions">${showIntegratedAction ? `<a class="button" href="${link(integratedRoute,{id:store.id})}">${integratedAction}</a>` : ''}${online ? `<a class="${showIntegratedAction ? 'outline' : 'button'}" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${showIntegratedAction ? 'Abrir web original' : escape(store.action)} <span hidden>(nueva pestaña)</span></a>` : ''}</div><p class="muted">${canTrial ? 'Ensayo privado. ' : !canEmbed ? 'La web se abre en una pestaña aparte. ' : ''}El comercio gestiona sus ventas y servicios.</p>` : ''}
   ${offer ? `<p class="note"><strong>Promoción${preview ? ' · Demo' : ''}</strong><br>${escape(offer.title)}</p>` : ''}

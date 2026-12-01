@@ -1,3 +1,5 @@
+import { enlaceCorreoComercial } from '../lib/correoComercial';
+
 export const settings = { name: 'UtreraMarket', storageKey: 'utrerapp-market-preview-v1' };
 
 export const jmPlatformUrl = 'https://plataforma.jmformacion.com/';
@@ -56,6 +58,7 @@ export function marketBusinesses(rows, entries, preview = true) {
     return [{
       id: String(row.id), nombre: row.nombre, categoria: market.category, descripcion: row.descripcion || '',
       direccion: row.direccion || '', telefono: row.telefono, whatsapp: row.whatsapp,
+      correoHref: enlaceCorreoComercial(row.correo_comercial),
       logo: row.nombre.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase(),
       categoryImage: market.art, commercialImage: guideImages(row).includes(market.image) ? market.image : '',
       action: 'Visitar web del comercio',

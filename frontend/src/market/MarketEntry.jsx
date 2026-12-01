@@ -7,7 +7,7 @@ import { useMarketSettings } from './repository';
 import './market-entry.css';
 
 const marketPath = process.env.PUBLIC_URL + '/utreramarket/index.html';
-const fields = 'id,nombre,categoria,subcategoria,descripcion,direccion,telefono,whatsapp,portada_url,galeria_urls,web_url,tienda_url';
+const fields = 'id,nombre,categoria,subcategoria,descripcion,direccion,telefono,whatsapp,portada_url,galeria_urls,web_url,tienda_url,correo_comercial';
 
 export function MarketBanner() {
   return <a className="utreramarket-banner" href={marketUrl}>

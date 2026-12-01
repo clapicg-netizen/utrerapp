@@ -36,3 +36,5 @@ body.show-integrated>header,body.show-integrated>footer{display:none}
 .sponsor-feature .sponsor-logo,.sponsor-feature .sponsor-logo-link{width:min(200px,100%);flex:none}
 .sponsor-feature .sponsor-logo-link .sponsor-logo{width:100%}
 .sponsor-feature .sponsor-logo{height:110px;object-fit:contain;object-position:center;background:white;border-radius:6px;padding:8px}
+
+.market-contact-email{gap:6px}
