@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabaseClient';
 import { subirArchivoComercio } from '../lib/comerciosService';
+import MotorInventario from './MotorInventario';
 import { enlaceExterno, fotoMotor, leerMotor } from './repository';
 
-const inicial = { comercio_id: '', nombre: '', caracteristicas: '', kilometraje: '', disponibilidad: 'sin_confirmar', precio: '', foto_url: '', ficha_url: '', publicado: false };
+const inicial = { comercio_id: '', nombre: '', anio: '', caracteristicas: '', kilometraje: '', disponibilidad: 'sin_confirmar', precio: '', foto_url: '', ficha_url: '', publicado: false };
 const estados = {
   sin_confirmar: 'Sin confirmar',
   disponible: 'Disponible',
@@ -17,7 +18,8 @@ const campo = 'block w-full rounded-lg border border-slate-300 p-2';
 export default function MotorAdmin({ adminId, onDirty, onBusy, abrirComercios, editarConcesionario }) {
   const client = useQueryClient();
   const consulta = useQuery({ queryKey: ['admin', 'motor', adminId], queryFn: ({ signal }) => leerMotor({ gestion: true, signal }) });
-  const [ficha, setFicha] = useState(inicial);
+  const [ficha, setFicha] = useState(null);
+  const [filtros, setFiltros] = useState({ texto: '', concesionario: '', disponibilidad: '', publicacion: '' });
   const [archivo, setArchivo] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [cambios, setCambios] = useState(false);
@@ -42,10 +44,11 @@ export default function MotorAdmin({ adminId, onDirty, onBusy, abrirComercios, e
     onBusy(valor);
   }
 
-  function cargarFicha(vehiculo = inicial) {
+  function cargarFicha(vehiculo = null) {
     setArchivo(null);
-    setFicha({
+    setFicha(vehiculo && {
       ...vehiculo,
+      anio: vehiculo.anio ?? '',
       kilometraje: vehiculo.kilometraje ?? '',
       precio: vehiculo.precio ?? '',
       caracteristicas: vehiculo.caracteristicas ?? '',
@@ -75,21 +78,43 @@ export default function MotorAdmin({ adminId, onDirty, onBusy, abrirComercios, e
     ]);
   }
 
-  async function eliminar() {
-    if (!window.confirm(`¿Eliminar definitivamente «${ficha.nombre}»? Puedes ocultarlo desmarcando «Mostrar en el escaparate».`)) return;
+  async function operar(operacion, confirmacion, errorMensaje) {
     marcarGuardado(true);
     setMensaje('');
     try {
-      const { error } = await supabase.from('motor_vehiculos').delete().eq('id', ficha.id).select('id').single();
+      const { error } = await operacion.select('id').single();
       if (error) throw error;
-      cargarFicha();
-      setMensaje('Vehículo eliminado.');
+      setMensaje(confirmacion);
       await actualizarListados();
     } catch {
-      setMensaje('No se pudo eliminar el vehículo. Comprueba tus permisos e inténtalo de nuevo.');
+      setMensaje(errorMensaje);
     } finally {
       marcarGuardado(false);
     }
+  }
+
+  function eliminar(vehiculo) {
+    if (!window.confirm(`¿Eliminar definitivamente «${vehiculo.nombre}»?`)) return;
+    return operar(supabase.from('motor_vehiculos').delete().eq('id', vehiculo.id),
+      'Vehículo eliminado.', 'No se pudo eliminar el vehículo. Comprueba tus permisos e inténtalo de nuevo.');
+  }
+
+  function actualizar(id, datos, mensajeExito) {
+    return operar(supabase.from('motor_vehiculos').update(datos).eq('id', id),
+      mensajeExito, 'No se pudo actualizar el vehículo. Vuelve a intentarlo.');
+  }
+
+  function abrirEditor(vehiculo) {
+    setMensaje('');
+    cargarFicha(vehiculo);
+    window.scrollTo(0, 0);
+  }
+
+  function volver() {
+    if (cambios && !window.confirm('Hay cambios sin guardar. ¿Quieres descartarlos?')) return;
+    cargarFicha();
+    setMensaje('');
+    window.scrollTo(0, 0);
   }
 
   async function guardar(event) {
@@ -117,6 +142,7 @@ export default function MotorAdmin({ adminId, onDirty, onBusy, abrirComercios, e
       }
       const registro = {
         ...datos, nombre, caracteristicas: datos.caracteristicas.trim() || null,
+        anio: datos.anio === '' ? null : Number(datos.anio),
         kilometraje: datos.kilometraje === '' ? null : Number(datos.kilometraje),
         precio: datos.precio === '' ? null : Number(datos.precio),
         foto_url: foto || null, ficha_url: enlace || null,
@@ -138,37 +164,27 @@ export default function MotorAdmin({ adminId, onDirty, onBusy, abrirComercios, e
   if (consulta.isPending) return <p role="status">Cargando vehículos…</p>;
   if (consulta.isError) return <p role="alert">No se pudo cargar Motor. <button type="button" onClick={() => consulta.refetch()}>Reintentar</button></p>;
   const { comercios, vehiculos } = consulta.data;
-  return <section className="grid gap-5">
-    <div>
-      <h2 className="text-lg font-bold">Concesionarios</h2>
-      <p>Para incorporar un concesionario, asigna la categoría Motor a su ficha en Comercios.</p>
-      <button type="button" className="underline" onClick={abrirComercios}>Abrir Comercios</button>
-      {comercios.length > 0 && <ul className="mt-2 grid gap-2">
-        {comercios.map(comercio => <li key={comercio.id}>
-          <button type="button" className="underline" onClick={() => editarConcesionario(comercio.id)}>Editar ficha de {comercio.nombre}</button>
-        </li>)}
-      </ul>}
+  if (!ficha) return <div className="grid gap-3">
+    {mensaje && <p role="status">{mensaje}</p>}
+    <MotorInventario comercios={comercios} vehiculos={vehiculos} estados={estados} filtros={filtros}
+      setFiltros={setFiltros} ocupado={guardando} nuevo={() => abrirEditor(inicial)} editar={abrirEditor}
+      actualizar={actualizar} eliminar={eliminar} abrirComercios={abrirComercios} editarConcesionario={editarConcesionario} />
+  </div>;
+
+  return <section className="admin-surface admin-editor">
+    <div className="admin-editor-head">
+      <h2>{ficha.id ? 'Editar vehículo' : 'Añadir vehículo'}</h2>
+      <button type="button" className="admin-button" disabled={guardando} onClick={volver}>Volver al listado</button>
     </div>
-    <a className="underline" href="/?vista=motor">Abrir el escaparate de Motor</a>
-    {vehiculos.length > 0 && <ul className="grid gap-2">
-      {vehiculos.map(vehiculo => <li key={vehiculo.id}>
-        <button type="button" className="text-left underline" disabled={guardando} onClick={() => {
-          if (cambios && !window.confirm('Hay cambios sin guardar. ¿Quieres descartarlos?')) return;
-          setMensaje('');
-          cargarFicha(vehiculo);
-        }}>{vehiculo.nombre} · {comercios.find(comercio => comercio.id === vehiculo.comercio_id)?.nombre || 'Sin escaparate'} · {estados[vehiculo.disponibilidad]} · {vehiculo.publicado ? 'Publicado' : 'Oculto'}</button>
-      </li>)}
-    </ul>}
-    {comercios.length === 0 ? <p>Añade primero un establecimiento de categoría Motor.</p> :
-      <form className="grid max-w-xl gap-3" onSubmit={guardar}>
-        <h2 className="text-lg font-bold">{ficha.id ? 'Editar vehículo' : 'Añadir vehículo'}</h2>
-        <fieldset className="grid gap-3" disabled={guardando}>
+      <form className="grid gap-4 p-4" onSubmit={guardar}>
+        <fieldset className="grid gap-3 md:grid-cols-2" disabled={guardando}>
           <label>Establecimiento <select name="comercio_id" className={campo} value={ficha.comercio_id} onChange={cambiar} required>
             <option value="">Selecciona un establecimiento</option>
             {comercios.map(comercio => <option key={comercio.id} value={comercio.id}>{comercio.nombre}</option>)}
           </select></label>
           <label>Modelo <input name="nombre" className={campo} value={ficha.nombre} onChange={cambiar} required maxLength={160} /></label>
           <label>Características <textarea name="caracteristicas" className={campo} value={ficha.caracteristicas} onChange={cambiar} maxLength={500} /></label>
+          <label>Año <input name="anio" className={campo} value={ficha.anio} onChange={cambiar} type="number" min="1886" max="9999" step="1" /></label>
           <label>Kilometraje (km) <input name="kilometraje" className={campo} value={ficha.kilometraje} onChange={cambiar} type="number" min="0" max="2147483647" step="1" /></label>
           <label>Precio en euros <input name="precio" className={campo} value={ficha.precio} onChange={cambiar} type="number" min="0" max="99999999.99" step=".01" /></label>
           <label>Enlace a la fotografía <input name="foto_url" className={campo} value={ficha.foto_url} onChange={cambiar} maxLength={2048} /></label>
@@ -179,15 +195,12 @@ export default function MotorAdmin({ adminId, onDirty, onBusy, abrirComercios, e
             {Object.entries(estados).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
           </select></label>
           <label><input disabled={ficha.disponibilidad === 'vendido'} name="publicado" type="checkbox" checked={ficha.publicado} onChange={cambiar} /> Mostrar en el escaparate</label>
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">Guardar vehículo</button>
-            {ficha.id && <>
-              <button type="button" onClick={() => { cargarFicha(); setMensaje(''); }}>Cancelar edición</button>
-              <button type="button" className="rounded-lg border border-red-300 px-3 py-2 font-semibold text-red-800" onClick={eliminar}>Eliminar vehículo</button>
-            </>}
-          </div>
         </fieldset>
-      </form>}
-    <p role="status">{mensaje}</p>
+        <footer className="admin-editor-actions">
+          <button type="button" className="admin-button" disabled={guardando} onClick={volver}>Cancelar</button>
+          <button type="submit" className="admin-button admin-primary" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar vehículo'}</button>
+        </footer>
+      </form>
+    {mensaje && <p role="status" className="px-4 pb-4">{mensaje}</p>}
   </section>;
 }

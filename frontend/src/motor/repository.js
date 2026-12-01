@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabaseClient';
 
 export async function leerMotor({ gestion = false, signal } = {}) {
   let comercios = supabase.from('comercios_utrera')
-    .select('id,nombre,subcategoria,descripcion,direccion,telefono,whatsapp,portada_url,web_url')
+    .select('id,nombre,subcategoria,descripcion,direccion,telefono,whatsapp,portada_url,web_url' + (gestion ? ',logo_url' : ''))
     .eq('categoria', 'Motor').order('nombre');
   let vehiculos = supabase.from('motor_vehiculos').select('*').order('id');
   if (!gestion) vehiculos = vehiculos.eq('publicado', true);
