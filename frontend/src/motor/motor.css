@@ -1,22 +1,5 @@
-.motor-entry {
-  display: flex;
-  align-items: center;
-  gap: .85rem;
-  padding: .8rem 1rem;
-  margin: .65rem 0;
-  border: 1px solid #74444c;
-  border-radius: .9rem;
-  background: linear-gradient(110deg, #492333, #702f36);
-  color: #fff8f1;
-  text-decoration: none;
-}
-.motor-entry span { display: grid; }
-.motor-entry small { font-size: .875rem; color: #f5dfd9; }
-.motor-entry:hover { background: linear-gradient(110deg, #582b3d, #823842); }
-.motor-entry > svg { flex: 0 0 auto; }
-.motor-entry-arrow { margin-inline-start: auto; }
 .motor-page { min-height: 100vh; background: #f7f5f2; color: #292421; }
-.motor-page a:focus-visible, .motor-entry:focus-visible {
+.motor-page a:focus-visible {
   outline: 3px solid #cf7857;
   outline-offset: 3px;
 }

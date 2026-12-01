@@ -1,21 +1,12 @@
 import React, { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, CarFront, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { ArrowLeft, CarFront, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { motorPreview } from '../lib/supabaseClient';
 import { enlaceExterno, formatoEuros, fotoMotor, leerMotor } from './repository';
 import './motor.css';
 
 export const motorEnabled = motorPreview || process.env.REACT_APP_MOTOR === 'true';
 export const motorUrl = '/?vista=motor';
-
-export function MotorEntry() {
-  if (!motorEnabled) return null;
-  return <a className="motor-entry" href={motorUrl}>
-    <CarFront aria-hidden="true" size={24} />
-    <span><strong>UtrerApp Motor</strong><small>Concesionarios y vehículos de ocasión</small></span>
-    <ArrowRight className="motor-entry-arrow" aria-hidden="true" size={20} />
-  </a>;
-}
 
 function Vehiculo({ ficha }) {
   const foto = fotoMotor(ficha.foto_url);

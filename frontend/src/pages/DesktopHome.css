@@ -45,6 +45,7 @@
 .desktop-home-section { margin-top: 1.35rem; }
 .desktop-home-section h2 { margin-bottom: .65rem; font-family: "Instrument Serif", Georgia, serif; font-size: clamp(1.35rem, 2.1vw, 1.8rem); line-height: 1.15; letter-spacing: -.032em; }
 .desktop-home-featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .72rem; }
+.desktop-home-featured--four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .desktop-home-featured button { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .14rem .65rem; padding: .72rem .9rem; border: 1px solid var(--home-border); border-radius: .68rem; background: #fffdf8; text-align: left; }
 .desktop-home-featured button:hover, .desktop-home-editorial button:hover { border-color: #bb786b; }
 .desktop-home-feature-icon { grid-row: span 2; display: grid; place-items: center; width: 2.65rem; height: 2.65rem; border-radius: .63rem; color: var(--home-wine); background: #f5e6df; }

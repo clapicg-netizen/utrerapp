@@ -1,4 +1,3 @@
-import { MotorEntry } from '../motor/Motor';
 import ConsoHomeCard from '../conso/ConsoHomeCard';
 import { MarketBanner } from '../market/MarketEntry';
 import { consoRedesign, marketEnabled } from '../market/config';
@@ -115,7 +114,6 @@ export default function Home({ setPaginaActual }) {
         )}
       </header>
         {marketEnabled && <MarketBanner />}
-        <MotorEntry />
 
       <section aria-labelledby="mobile-home-priorities">
         <h2 id="mobile-home-priorities">Servicios prioritarios</h2>

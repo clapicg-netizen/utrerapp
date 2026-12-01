@@ -1,10 +1,10 @@
-import { MotorEntry } from '../motor/Motor';
+import { motorEnabled, motorUrl } from '../motor/Motor';
 import ConsoHomeCard from '../conso/ConsoHomeCard';
 import { MarketBanner } from '../market/MarketEntry';
 import { consoRedesign, marketEnabled } from '../market/config';
 import React, { useState } from 'react';
 import {
-  ArrowRight, ArrowUpRight, CalendarDays, ClipboardList, Fuel, HeartPulse, Landmark,
+  ArrowRight, ArrowUpRight, CalendarDays, CarFront, ClipboardList, Fuel, HeartPulse, Landmark,
   MapPin, MessageCircle, Newspaper, Pill, Search, Store, Stethoscope, TrainFront, UtensilsCrossed, Wrench,
 } from 'lucide-react';
 import './DesktopHome.css';
@@ -16,6 +16,7 @@ const featured = [
   { to: 'market', icon: Store, name: 'Guía comercial', detail: 'Tiendas, profesionales y servicios de Utrera.' },
   { to: 'cercanias', icon: TrainFront, name: 'Trenes de Utrera', detail: 'Salidas, llegadas y avisos de Renfe.' },
   { to: 'gasolineras', icon: Fuel, name: 'Gasolineras', detail: 'Compara el precio por litro antes de repostar.' },
+  ...(motorEnabled ? [{ to: 'motor', icon: CarFront, name: 'Motor', detail: 'Concesionarios y vehículos de ocasión.' }] : []),
 ];
 
 const services = [
@@ -88,12 +89,11 @@ export default function DesktopHome({ onNavigate }) {
         <main className="desktop-home-shell desktop-home-body">
           {consoRedesign && <ConsoHomeCard searchExpanded onOpen={() => open('conso')} onSearch={value => open('market', value)} />}
           {marketEnabled && <MarketBanner />}
-          <MotorEntry />
           <section className="desktop-home-section" aria-labelledby="desktop-home-featured">
             <h2 id="desktop-home-featured">Accesos directos</h2>
-            <div className="desktop-home-featured">
+            <div className={motorEnabled ? "desktop-home-featured desktop-home-featured--four" : "desktop-home-featured"}>
               {featured.map(({ to, icon: Icon, name, detail }) => (
-                <button type="button" key={to} onClick={() => open(to)}>
+                <button type="button" key={to} onClick={() => to === 'motor' ? window.location.assign(motorUrl) : open(to)}>
                   <span className="desktop-home-feature-icon"><Icon size={23} aria-hidden="true" /></span>
                   <ArrowUpRight className="desktop-home-feature-arrow" size={18} aria-hidden="true" />
                   <strong>{name}</strong>
