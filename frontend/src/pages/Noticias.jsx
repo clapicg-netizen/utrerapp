@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Newspaper, Clock, ArrowLeft, ExternalLink, Tv, Radio } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Newspaper, Clock, ArrowLeft, ExternalLink, Tv } from "lucide-react";
 
 const MEDIA_SOURCES = [
   {
@@ -20,54 +20,65 @@ const MEDIA_SOURCES = [
   {
     name: "Utrera al Día",
     color: "bg-amber-100 text-amber-800",
-    url: "https://www.utreraaldia.com"
+    url: "https://utreraaldia.com/"
   }
 ];
+
+const fechaPublicacion = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "short", timeZone: "Europe/Madrid",
+});
+const fechaActualizacion = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "short", timeStyle: "short", timeZone: "Europe/Madrid",
+});
 
 export default function Noticias({ setPaginaActual }) {
   const [pestanaActiva, setPestanaActiva] = useState("todos"); // 'todos', 'Utrera Digital', 'Utrera Web', 'Uvitel Online', 'Utrera al Día', 'tv'
   const [noticiaSeleccionada, setNoticiaSeleccionada] = useState(null);
 
-  // Noticias principales con enlaces directos a sus respectivas fuentes oficiales
-  const [news] = useState([
-    {
-      id: 1,
-      source: "Utrera Digital",
-      category: "Actualidad",
-      headline: "Utrera encara los preparativos para las próximas citas culturales",
-      summary: "Las distintas delegaciones municipales coordinan la agenda de eventos que llenarán de actividad las plazas y teatros de la localidad.",
-      published_at: "2026-10-28",
-      url: "https://www.utreradigital.com/web/"
-    },
-    {
-      id: 2,
-      source: "Utrera Web",
-      category: "Local",
-      headline: "Nuevas actuaciones de mejora en infraestructuras y viales",
-      summary: "El plan de acondicionamiento de barriadas avanza con intervenciones en pavimentación, acerado y señalización.",
-      published_at: "2026-10-28",
-      url: "https://www.utreraweb.com/"
-    },
-    {
-      id: 3,
-      source: "Uvitel Online",
-      category: "Cultura y Sociedad",
-      headline: "Repaso a la actualidad comarcal y programación de televisión",
-      summary: "Toda la información de Utrera y los municipios vecinos recogida en los boletines informativos y magazines de la jornada.",
-      published_at: "2026-10-27",
-      url: "https://uvitelonline.com/"
-    },
-    {
-      id: 4,
-      source: "Utrera al Día",
-      category: "Actualidad",
-      headline: "Accede a la portada y última hora de Utrera al Día",
-      summary: "Consulta en directo la información diaria, reportajes y la actualidad de nuestro municipio desde su edición oficial.",
-      published_at: "2026-10-31",
-      url: "https://www.utreraaldia.com"
-    }
-  ]);
+  const [boletin, setBoletin] = useState(null);
+  const [error, setError] = useState(false);
 
+  useEffect(() => {
+    let solicitud;
+    async function actualizar() {
+      if (solicitud) return;
+      const controller = new AbortController();
+      solicitud = controller;
+      try {
+        const response = await fetch("/api/noticias-rss", {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("Titulares no disponibles");
+        const datos = await response.json();
+        if (!controller.signal.aborted) {
+          setBoletin(datos);
+          setError(false);
+        }
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      } finally {
+        solicitud = null;
+      }
+    }
+
+    actualizar();
+    const timer = window.setInterval(actualizar, 5 * 60 * 1000);
+    window.addEventListener("online", actualizar);
+    window.addEventListener("focus", actualizar);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("online", actualizar);
+      window.removeEventListener("focus", actualizar);
+      solicitud?.abort();
+    };
+  }, []);
+
+  const news = boletin?.articles || [];
+  const mediosSinTitulares = MEDIA_SOURCES.filter(medio =>
+    (pestanaActiva === "todos" || pestanaActiva === medio.name) &&
+    (medio.name === "Utrera Web" || error || (boletin && !boletin.sources.includes(medio.name)))
+  );
   const noticiasFiltradas = pestanaActiva === "todos" 
     ? news 
     : news.filter(n => n.source === pestanaActiva);
@@ -152,6 +163,12 @@ export default function Noticias({ setPaginaActual }) {
         ) : (
           /* LISTADO DE NOTICIAS FILTRADAS */
           <div className="mt-3 space-y-2.5">
+            <p className="text-xs text-slate-600" role="status">
+              {boletin?.updatedAt
+                ? `Última actualización correcta: ${fechaActualizacion.format(new Date(boletin.updatedAt))} (hora peninsular)`
+                : error ? "Titulares temporalmente no disponibles." : "Consultando los medios…"}
+              {error && boletin && " · No se pudo actualizar."}
+            </p>
             {noticiasFiltradas.map((n) => {
               const fuenteInfo = MEDIA_SOURCES.find(m => m.name === n.source);
               return (
@@ -171,14 +188,24 @@ export default function Noticias({ setPaginaActual }) {
                       <span className="text-[10px] text-slate-400">{n.category}</span>
                     </div>
                     <h3 className="font-bold text-[14px] leading-tight mt-1.5 text-slate-900">{n.headline}</h3>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">{n.summary}</p>
                     <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1 font-mono">
-                      <Clock size={10} /> {n.published_at}
+                      <Clock size={10} /> <time dateTime={n.published_at}>{fechaPublicacion.format(new Date(n.published_at))}</time>
                     </p>
                   </div>
                 </button>
               );
             })}
+            {mediosSinTitulares.map(medio => (
+              <a
+                key={medio.name}
+                href={medio.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm font-bold shadow-sm hover:bg-slate-50"
+              >
+                Consultar {medio.name} <ExternalLink size={14} />
+              </a>
+            ))}
           </div>
         )}
       </div>
@@ -197,7 +224,7 @@ export default function Noticias({ setPaginaActual }) {
             </div>
             
             <p className="text-sm text-slate-600 leading-relaxed">
-              {noticiaSeleccionada.summary}
+              <time dateTime={noticiaSeleccionada.published_at}>{fechaPublicacion.format(new Date(noticiaSeleccionada.published_at))}</time>
             </p>
 
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
