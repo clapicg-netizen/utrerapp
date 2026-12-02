@@ -9,7 +9,7 @@ import {
   Megaphone, Menu, Newspaper, Settings, Store, Users, X,
 } from 'lucide-react';
 import { eliminarComercio } from '../lib/comerciosService';
-import { supabase } from '../lib/supabaseClient';
+import { adminPruebas, supabase } from '../lib/supabaseClient';
 import AccesoAdministracion from './AccesoAdministracion';
 import logo from './logo-utrera-portada.webp';
 import { Aviso, Dialogo } from './admin/Controles';
@@ -43,7 +43,7 @@ export default function DashboardAdmin({ soloAgenda = false, motorInicial = fals
 
 function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false, motorInicial = false }) {
   const [seccion, setSeccion] = useState(soloAgenda ? 'agenda' : motorInicial ? 'motor' : 'inicio');
-  const [agendaActiva, setAgendaActiva] = useState(culturaDB ? 'teatro' : 'eventos');
+  const [agendaActiva, setAgendaActiva] = useState(culturaDB && !adminPruebas ? 'teatro' : 'eventos');
   const [menu, setMenu] = useState(false);
   const [editor, setEditor] = useState(null);
   const [pendiente, setPendiente] = useState(false);

@@ -12,6 +12,20 @@ if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF ==
 const ensayoAgenda = process.env.VERCEL_ENV === "preview" &&
   process.env.VERCEL_GIT_COMMIT_REF === "codex/agenda-cultural";
 
+if (ensayoAgenda) {
+  const clavePruebas = process.env.REACT_APP_AGENDA_PRUEBAS_KEY;
+  if (!clavePruebas?.startsWith("sb_publishable_")) {
+    throw new Error("La revisión privada requiere la clave publicable de utrerapp-pruebas.");
+  }
+  process.env.REACT_APP_ADMIN_PRUEBAS = "true";
+  process.env.REACT_APP_SUPABASE_URL = "https://bkpusgqsatyymqbisjcv.supabase.co";
+  process.env.REACT_APP_SUPABASE_ANON_KEY = clavePruebas;
+  process.env.REACT_APP_CULTURA_SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL;
+  process.env.REACT_APP_CULTURA_SUPABASE_ANON_KEY = clavePruebas;
+  process.env.REACT_APP_UTRERAMARKET = "true";
+  process.env.REACT_APP_MOTOR = "true";
+}
+
 if (process.env.VERCEL_ENV === "production") {
   const url = process.env.REACT_APP_SUPABASE_URL || process.env.REACT_APP_CULTURA_SUPABASE_URL;
   const anonKey = process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.REACT_APP_CULTURA_SUPABASE_ANON_KEY;
