@@ -76,7 +76,7 @@ function EditorActo({ ficha, campana, comercios, repo, ocupado, operar, volver, 
     }, publicado ? 'Acto publicado.' : 'Acto guardado como borrador.');
   }
   return <section className="admin-surface">
-    <div className="admin-editor-head"><h2>{ficha.id ? 'Editar acto' : 'Nuevo acto'}</h2><button className="admin-button" onClick={descartar} disabled={ocupado}>Volver</button></div>
+    <div className="admin-editor-head"><div><h2>{ficha.id ? 'Editar acto' : 'Nuevo acto'}</h2><p>{campana?.titulo || 'Evento independiente · sin campaña'}</p></div><button className="admin-button" onClick={descartar} disabled={ocupado}>Volver</button></div>
     <div className="admin-fields">
       <CamposActo datos={datos} cambiar={cambiar} />
       {!ficha.id && <Campo etiqueta="Fechas adicionales (AAAA-MM-DD, separadas por espacios o líneas)" value={fechasExtra} multilinea ancho
@@ -210,34 +210,63 @@ export default function GestorAgenda({ repo, comercios = [], onDirty = () => {},
       setFilas={valor => { setFilas(valor); onDirty(valor !== null); }} guardar={lote => operar(async () => {
         await repo.importar(lote); setFilas(null); onDirty(false);
       }, 'Importación guardada como borradores.')} />}
-    {datos && !ficha && !filas && <>
-      <section className="admin-surface">
-        <div className="admin-editor-head flex-wrap">
-          <h2>Programación de eventos</h2>
-          <button className="admin-button admin-primary" disabled={ocupado || Boolean(nueva || pdf)} onClick={() => setFicha(nuevaFicha())}>+ Nuevo acto</button>
+    {campanas && !ficha && !filas && <>
+      <section className="admin-surface border-l-4 border-l-emerald-700" aria-labelledby="gestion-actos">
+        <div className="admin-editor-head flex-wrap gap-3">
+          <div>
+            <h2 id="gestion-actos">Actos de Agenda Cultural</h2>
+            <p>{campana ? campana.titulo : 'Eventos independientes · sin campaña'}</p>
+          </div>
+          <button type="button" className="admin-button admin-primary min-h-11 w-full justify-center sm:w-auto"
+            disabled={ocupado || !datos} onClick={() => {
+              if ((nueva || pdf) && !window.confirm('¿Descartar los cambios pendientes y abrir un acto nuevo?')) return;
+              setNueva(null);
+              setPdf(null);
+              onDirty(false);
+              setFicha(nuevaFicha());
+            }}>+ Nuevo acto</button>
         </div>
         <div className="admin-fields">
-          <Campo etiqueta="Campaña" opciones={[[ '', 'Eventos independientes' ], ...(campanas || []).map(c => [c.id, c.titulo])]} value={idCampana || ''}
-            disabled={ocupado || Boolean(pdf || nueva)} onChange={event => { const siguiente = campanas.find(c => c.id === event.target.value) || null; setCampana(siguiente); onCampana?.(siguiente); setPdf(null); setNueva(null); onDirty(false); setMensaje(null); }} />
-          <Campo etiqueta="Importar actos del programa oficial (CSV o JSON)" accept=".csv,.json" type="file" disabled={ocupado || Boolean(nueva || pdf)}
-            onChange={async event => { const archivo = event.target.files[0]; event.target.value = ''; if (!archivo) return;
-              try { setFilas(await leerImportacion(archivo)); onDirty(true); setMensaje(null); }
-              catch (error) { setMensaje({ error: true, texto: error.message }); }
+          <Campo etiqueta="Campaña de los actos" aria-label="Campaña" opciones={[[ '', 'Eventos independientes' ], ...(campanas || []).map(c => [c.id, c.titulo])]} value={idCampana || ''}
+            disabled={ocupado || Boolean(pdf || nueva)} onChange={event => {
+              const siguiente = campanas.find(c => c.id === event.target.value) || null;
+              setCampana(siguiente);
+              onCampana?.(siguiente);
+              setMensaje(null);
             }} />
         </div>
-        <button className="admin-button mx-4 mb-3" disabled={ocupado || Boolean(nueva || pdf)} onClick={() => setNueva({ titulo: '', desde: '', hasta: '' })}>Crear campaña</button>
+      </section>
+      <section className="admin-surface" aria-labelledby="gestion-campanas">
+        <div className="admin-editor-head flex-wrap gap-3">
+          <div><h2 id="gestion-campanas">Campañas</h2><p>Agrupa varios actos en una programación.</p></div>
+          <button type="button" className="admin-button" disabled={ocupado || Boolean(nueva || pdf)}
+            onClick={() => setNueva({ titulo: '', desde: '', hasta: '' })}>Crear campaña</button>
+        </div>
         {nueva && <form className="admin-fields" onSubmit={crearCampana}>
           {Object.entries({ titulo: 'Nombre de la campaña', desde: 'Desde', hasta: 'Hasta' }).map(([campo, etiqueta]) =>
             <Campo key={campo} etiqueta={etiqueta} type={campo === 'titulo' ? 'text' : 'date'} required value={nueva[campo]}
               onChange={event => { setNueva({ ...nueva, [campo]: event.target.value }); onDirty(true); }} />)}
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="admin-button admin-primary" disabled={ocupado}>Guardar campaña</button>
-            <button type="button" className="admin-button" onClick={() => { setNueva(null); onDirty(false); }}>Cancelar campaña</button>
+            <button type="button" className="admin-button" disabled={ocupado} onClick={() => { setNueva(null); onDirty(false); }}>Cancelar campaña</button>
           </div>
         </form>}
+      </section>
+      <section className="admin-surface" aria-labelledby="gestion-importacion">
+        <div className="admin-editor-head"><div>
+          <h2 id="gestion-importacion">Importar programa oficial</h2>
+          <p>Revisa las filas del archivo y guárdalas como borradores.</p>
+        </div></div>
+        <div className="admin-fields">
+          <Campo etiqueta="Importar actos del programa oficial (CSV o JSON)" accept=".csv,.json" type="file" disabled={ocupado || !datos || Boolean(nueva || pdf)}
+            onChange={async event => { const archivo = event.target.files[0]; event.target.value = ''; if (!archivo) return;
+              try { setFilas(await leerImportacion(archivo)); onDirty(true); setMensaje(null); }
+              catch (error) { setMensaje({ error: true, texto: error.message }); }
+            }} />
+        </div>
         <p className="px-4 pb-4 text-sm">Campos de importación <code>{campos.join(', ')}</code>. Título y fecha son obligatorios.</p>
       </section>
-      {campana && <section className="admin-surface">
+      {campana && datos && <section className="admin-surface">
         <div className="admin-editor-head"><h2>Programa completo (PDF)</h2></div>
         <div className="admin-fields">
           <Campo etiqueta="Elegir PDF" type="file" accept="application/pdf" disabled={ocupado || Boolean(nueva) || datos.programa?.publicado} onChange={event => { setPdf(event.target.files[0] || null); onDirty(Boolean(event.target.files[0])); }} />
@@ -255,7 +284,7 @@ export default function GestorAgenda({ repo, comercios = [], onDirty = () => {},
           </div>
         </div>
       </section>}
-      <section className="admin-surface space-y-3 p-4">
+      {datos && <section className="admin-surface space-y-3 p-4">
         <h2 className="font-bold">{campana ? "Actos de la campaña" : "Actos independientes"}</h2>
         {!datos.actos.length && <p>Aún no hay actos.</p>}
         {ordenarActos(datos.actos).map(acto => <article key={acto.id} className="flex flex-wrap items-center justify-between gap-3 border-t py-3">
@@ -270,7 +299,7 @@ export default function GestorAgenda({ repo, comercios = [], onDirty = () => {},
             <button className="admin-button admin-danger" disabled={ocupado} onClick={() => setBorrar({ acto })}>Eliminar</button>
           </div>
         </article>)}
-      </section>
+      </section>}
     </>}
     {borrar && <Dialogo titulo={borrar.url ? 'Vista previa del PDF' : 'Eliminar acto'} cerrar={() => setBorrar(null)}>
       {borrar.url ? <a href={borrar.url} className="underline" target="_blank" rel="noopener noreferrer">Abrir PDF en otra pestaña</a> : <>
