@@ -217,7 +217,8 @@ export default function GestorAgenda({ repo, comercios = [], onDirty = () => {},
             <h2 id="gestion-actos">Actos de Agenda Cultural</h2>
             <p>{campana ? campana.titulo : 'Eventos independientes · sin campaña'}</p>
           </div>
-          <button type="button" className="admin-button admin-primary min-h-11 w-full justify-center sm:w-auto"
+          <button type="button" className="admin-button w-full justify-center sm:w-auto"
+            style={{ backgroundColor: '#781c3b', borderColor: '#781c3b', color: '#fff', minHeight: 44 }}
             disabled={ocupado || !datos} onClick={() => {
               if ((nueva || pdf) && !window.confirm('¿Descartar los cambios pendientes y abrir un acto nuevo?')) return;
               setNueva(null);
