@@ -3,7 +3,6 @@ import { Aviso, Campo, Dialogo } from '../pages/admin/Controles';
 import { ActoNavideno } from './Cartelera';
 import { leerImportacion } from './importacion';
 import { inicioNavidad, slugCampana, campos, estados, etiquetas, normalizarActo, ordenarActos, revisarImportacion, validarActo } from './modelo.mjs';
-import { repositorioAgenda } from './repositorio';
 
 const nuevaFicha = () => ({ ...normalizarActo({}), origen: 'manual', estado: 'confirmado', publicado: false, comercio_id: '' });
 const imagenes = ['cartel', 'foto'];
@@ -124,7 +123,7 @@ function ImportarActos({ filas, setFilas, actos, campana, ocupado, guardar }) {
   </section>;
 }
 
-export default function GestorAgenda({ repo = repositorioAgenda, comercios = [], onDirty = () => {}, onBusy = () => {}, ensayo = false, onCampana }) {
+export default function GestorAgenda({ repo, comercios = [], onDirty = () => {}, onBusy = () => {}, ensayo = false, onCampana }) {
   const [campanas, setCampanas] = useState(null);
   const [campana, setCampana] = useState(undefined);
   const [nueva, setNueva] = useState(null);

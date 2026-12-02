@@ -29,6 +29,6 @@ export default function AgendaPublica({ navidad = false, volver }) {
         {campanas.map(c => <option value={c.id} key={c.id}>{c.titulo}</option>)}
       </select>
     </label>}
-    <CarteleraAgenda campanaInicial={seleccion} tema={seleccion?.id.startsWith('navidad-')} volver={volver} />
+    <CarteleraAgenda repo={repositorioAgenda} campanaInicial={seleccion} tema={seleccion?.id.startsWith('navidad-')} volver={volver} />
   </>;
 }

@@ -20,7 +20,7 @@ import { categoriasBase, leerFilas } from './admin/modelos';
 import ResumenAdmin from './admin/ResumenAdmin';
 import VistaFicha from './admin/VistaFicha';
 import GestorAgenda from '../agenda/GestorAgenda';
-import { navidadDisponible } from '../agenda/repositorio';
+import { navidadDisponible, repositorioAgenda } from '../agenda/repositorio';
 import GestorCultural from '../cultura/Gestor';
 import { culturaDB, culturaPruebas } from '../cultura/supabaseCultural';
 import './admin/dashboard.css';
@@ -199,7 +199,7 @@ function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false, motorInicial
             }}>Eventos y campañas</button>
           </nav>}
           {culturaDB && (soloAgenda || agendaActiva === 'teatro') && <GestorCultural onDirty={setPendiente} onBusy={setOcupado} />}
-          {navidadDisponible && !soloAgenda && agendaActiva === 'eventos' && <GestorAgenda comercios={comercios.data || []} onDirty={setPendiente} onBusy={setOcupado} />}
+          {navidadDisponible && !soloAgenda && agendaActiva === 'eventos' && <GestorAgenda repo={repositorioAgenda} comercios={comercios.data || []} onDirty={setPendiente} onBusy={setOcupado} />}
         </>}
         {sinDesarrollar && <section className="admin-surface admin-empty admin-pending">
           <Icono size={30} aria-hidden="true" /><h2>Pendiente de desarrollo</h2>

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { estados, fechaVisible, ordenarActos } from './modelo.mjs';
-import { repositorioAgenda } from './repositorio';
 
 function urlSegura(valor) {
   try {
@@ -49,7 +48,7 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false }) {
   </article>;
 }
 
-export default function CarteleraAgenda({ repo = repositorioAgenda, campanaInicial = null, tema = false, volver, ensayo = false }) {
+export default function CarteleraAgenda({ repo, campanaInicial = null, tema = false, volver, ensayo = false }) {
   const [datos, setDatos] = useState(null);
   const [pdf, setPdf] = useState('');
   const [error, setError] = useState('');

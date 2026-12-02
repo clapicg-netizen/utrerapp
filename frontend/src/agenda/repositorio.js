@@ -2,10 +2,7 @@ import { supabase } from '../lib/supabaseClient';
 
 const bucket = 'agenda-eventos';
 const tipos = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
-export const ensayoNavidad = process.env.REACT_APP_NAVIDAD_ENSAYO === 'true' &&
-  !/^(?:www\.)?utrerapp\.com$/.test(window.location.hostname);
-export const navidadDisponible = /^(?:www\.)?utrerapp\.com$/.test(window.location.hostname) ||
-  (ensayoNavidad && process.env.REACT_APP_SUPABASE_URL === 'https://bkpusgqsatyymqbisjcv.supabase.co');
+export const navidadDisponible = /^(?:www\.)?utrerapp\.com$/.test(window.location.hostname);
 
 async function resultado(peticion) {
   const { data, error } = await peticion;

@@ -9,8 +9,6 @@ import MarketEntry from "@/market/MarketEntry";
 import { MarketAdminPreview } from "@/market/MarketAdmin";
 import { hostedMarketPreview, marketEnabled, persistentMarket } from "@/market/config";
 import MarketPreviewHome from "@/market/MarketPreviewHome";
-import EnsayoAgenda from '@/agenda/EnsayoAgenda';
-import { ensayoNavidad } from '@/agenda/repositorio';
 import DashboardAdmin from "@/pages/DashboardAdmin";
 import { retornoRecuperacion } from "@/lib/supabaseClient";
 
@@ -37,7 +35,6 @@ const esAdminMarketLocal = marketEnabled && !persistentMarket && esPanelAdmin &&
   new URLSearchParams(window.location.search).get('prueba') === 'utreramarket';
 
 function Page() {
-  if (ensayoNavidad && params.get('vista') === 'gestor-navidad') return <EnsayoAgenda />;
   if (hostedMarketPreview) {
     if (params.get('prueba') === 'utreramarket') return <MarketAdminPreview />;
     const view = params.get('vista');
