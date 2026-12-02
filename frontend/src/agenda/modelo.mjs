@@ -1,7 +1,9 @@
+import { categoriaValida } from './categorias.mjs';
+
 export const etiquetas = {
   titulo: 'Título', descripcion: 'Descripción', fecha: 'Fecha', hora: 'Hora',
   horario: 'Horario o indicaciones', lugar: 'Lugar', organizador: 'Organizador',
-  precio: 'Precio', enlace: 'Enlace externo HTTPS',
+  precio: 'Precio', categoria: 'Categoría', enlace: 'Enlace externo HTTPS',
 };
 export const campos = Object.keys(etiquetas);
 export const estados = { confirmado: 'Confirmado', aplazado: 'Aplazado', cancelado: 'Cancelado' };
@@ -25,6 +27,7 @@ export function validarActo(datos, campana) {
       if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
     } catch { errores.push('El enlace debe ser una URL HTTPS válida.'); }
   }
+  if (datos.categoria && !categoriaValida(datos.categoria)) errores.push('Elige una categoría válida.');
   for (const [campo, limite] of Object.entries({ descripcion: 6000, horario: 180, lugar: 250, organizador: 250, precio: 120, enlace: 2000 })) {
     if (datos[campo].length > limite) errores.push(etiquetas[campo] + ' supera ' + limite + ' caracteres.');
   }

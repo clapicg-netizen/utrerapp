@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Aviso, Campo, Dialogo } from '../pages/admin/Controles';
 import { ActoNavideno } from './Cartelera';
+import { categorias, categoriaValida } from './categorias.mjs';
 import { prepararImagen } from './imagenes';
 import { leerImportacion } from './importacion';
 import { inicioNavidad, slugCampana, campos, estados, etiquetas, normalizarActo, ordenarActos, revisarImportacion, validarActo } from './modelo.mjs';
@@ -10,7 +11,9 @@ const imagenes = ['cartel', 'foto'];
 const imagenTipos = 'image/jpeg,image/png,image/webp';
 
 function CamposActo({ datos, cambiar }) {
-  return campos.map(campo => <Campo key={campo} etiqueta={etiquetas[campo]} value={datos[campo] ?? ''}
+  return campos.map(campo => campo === 'categoria' ? <Campo key={campo} etiqueta="Categoría" aria-label="Categoría del acto"
+    opciones={[[ '', 'Automática' ], ...Object.entries(categorias)]} value={categoriaValida(datos.categoria) || datos.categoria || ''}
+    onChange={event => cambiar('categoria', event.target.value)} /> : <Campo key={campo} etiqueta={etiquetas[campo]} value={datos[campo] ?? ''}
     type={campo === 'fecha' ? 'date' : campo === 'hora' ? 'time' : campo === 'enlace' ? 'url' : 'text'}
     placeholder={campo === 'precio' ? 'Gratis, 8,50 € o desde 5 €' : undefined}
     multilinea={campo === 'descripcion'} ancho={campo === 'descripcion'} onChange={event => cambiar(campo, event.target.value)} />);
@@ -58,7 +61,7 @@ function EditorActo({ ficha, campana, comercios, repo, ocupado, operar, volver, 
     operar(async () => {
       const serie = ficha.serie || (fechas.length > 1 ? crypto.randomUUID() : null);
       const id = ficha.id || crypto.randomUUID();
-      const acto = { ...camposListos, id, campana: campana?.id ?? null, serie, origen: ficha.origen, publicado, estado: datos.estado,
+      const acto = { ...camposListos, categoria: categoriaValida(camposListos.categoria), id, campana: campana?.id ?? null, serie, origen: ficha.origen, publicado, estado: datos.estado,
         hora: camposListos.hora || null, comercio_id: datos.comercio_id || null,
         cartel: datos.cartel || null, foto: datos.foto || null };
       const nuevas = [];
@@ -123,7 +126,7 @@ function ImportarActos({ filas, setFilas, actos, campana, ocupado, guardar }) {
       <button className="admin-button" disabled={ocupado} onClick={() => setFilas(actual => actual.filter((_, i) => i !== indice))}>Descartar fila</button>
     </details>)}
     <div className="admin-editor-actions"><button className="admin-button admin-primary" disabled={ocupado || !revision.length || revision.some(f => f.errores.length)}
-      onClick={() => guardar(revision.map(({ acto }) => ({ ...acto, campana: campana?.id ?? null, hora: acto.hora || null, origen: 'oficial', publicado: false })))}>Guardar borradores</button></div>
+      onClick={() => guardar(revision.map(({ acto }) => ({ ...acto, categoria: categoriaValida(acto.categoria), campana: campana?.id ?? null, hora: acto.hora || null, origen: 'oficial', publicado: false })))}>Guardar borradores</button></div>
   </section>;
 }
 
