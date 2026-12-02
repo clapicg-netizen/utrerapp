@@ -58,3 +58,14 @@ export function revisarImportacion(filas, existentes, campana) {
     return { acto, errores };
   });
 }
+
+export function precioVisible(precio) {
+  const original = String(precio ?? '').trim();
+  if (/^(?:entrada\s+)?(?:gratis|gratuit[ao])\.?$/i.test(original) || /^(?:entrada\s+)?libre\.?$/i.test(original)) return 'Entrada gratuita';
+  const match = /^(desde\s+)?(\d+(?:[.,]\d{1,2})?)\s*(?:€|euros?)?$/i.exec(original);
+  if (!match) return original;
+  const cantidad = Number(match[2].replace(',', '.'));
+  if (!match[1] && cantidad === 0) return 'Entrada gratuita';
+  const importe = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(cantidad) + '\u00a0€';
+  return match[1] ? 'Desde ' + importe : importe;
+}

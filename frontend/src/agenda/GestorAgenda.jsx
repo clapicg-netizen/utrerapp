@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Aviso, Campo, Dialogo } from '../pages/admin/Controles';
 import { ActoNavideno } from './Cartelera';
+import { prepararImagen } from './imagenes';
 import { leerImportacion } from './importacion';
 import { inicioNavidad, slugCampana, campos, estados, etiquetas, normalizarActo, ordenarActos, revisarImportacion, validarActo } from './modelo.mjs';
 
@@ -11,6 +12,7 @@ const imagenTipos = 'image/jpeg,image/png,image/webp';
 function CamposActo({ datos, cambiar }) {
   return campos.map(campo => <Campo key={campo} etiqueta={etiquetas[campo]} value={datos[campo] ?? ''}
     type={campo === 'fecha' ? 'date' : campo === 'hora' ? 'time' : campo === 'enlace' ? 'url' : 'text'}
+    placeholder={campo === 'precio' ? 'Gratis, 8,50 € o desde 5 €' : undefined}
     multilinea={campo === 'descripcion'} ancho={campo === 'descripcion'} onChange={event => cambiar(campo, event.target.value)} />);
 }
 
@@ -62,8 +64,10 @@ function EditorActo({ ficha, campana, comercios, repo, ocupado, operar, volver, 
       const nuevas = [];
       try {
         for (const [campo, archivo] of Object.entries(archivos)) {
-          if (!imagenTipos.split(',').includes(archivo.type)) throw new Error('El cartel y la fotografía deben ser JPG, PNG o WebP.');
-          acto[campo] = await repo.subir((serie ? 'series/' + serie : 'actos/' + id), archivo);
+          const etiqueta = campo === 'cartel' ? 'Cartel' : 'Fotografía';
+          const preparado = await prepararImagen(archivo, etiqueta);
+          try { acto[campo] = await repo.subir((serie ? 'series/' + serie : 'actos/' + id), preparado); }
+          catch (error) { throw new Error(etiqueta + ' «' + archivo.name + '»: ' + error.message); }
           nuevas.push(acto[campo]);
         }
         if (fechas.length > 1) await repo.importar(fechas.map((fecha, i) => ({ ...acto, fecha, id: i ? crypto.randomUUID() : id })));
@@ -123,7 +127,7 @@ function ImportarActos({ filas, setFilas, actos, campana, ocupado, guardar }) {
   </section>;
 }
 
-export default function GestorAgenda({ repo, comercios = [], onDirty = () => {}, onBusy = () => {}, ensayo = false, onCampana }) {
+export default function GestorAgenda({ repo, comercios = [], onDirty = () => {}, onBusy = () => {}, ensayo = false, onCampana, seleccionInicial = null }) {
   const [campanas, setCampanas] = useState(null);
   const [campana, setCampana] = useState(undefined);
   const [nueva, setNueva] = useState(null);
@@ -141,12 +145,12 @@ export default function GestorAgenda({ repo, comercios = [], onDirty = () => {},
     repo.campanas().then(lista => {
       if (!vigente) return;
       setCampanas(lista);
-      const inicial = lista.find(c => c.id === 'navidad-' + inicioNavidad()) || lista[0] || null;
+      const inicial = seleccionInicial === '' ? null : lista.find(c => c.id === seleccionInicial) || lista.find(c => c.id === 'navidad-' + inicioNavidad()) || lista[0] || null;
       setCampana(inicial);
       onCampana?.(inicial);
     }).catch(error => { if (vigente) setMensaje({ error: true, texto: error.message }); });
     return () => { vigente = false; };
-  }, [repo, onCampana]);
+  }, [repo, onCampana, seleccionInicial]);
 
   useEffect(() => {
     if (campana === undefined) return;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { estados, fechaVisible, ordenarActos } from './modelo.mjs';
+import { estados, fechaVisible, ordenarActos, precioVisible } from './modelo.mjs';
 
 function urlSegura(valor) {
   try {
@@ -23,6 +23,7 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false }) {
   const enlace = urlSegura(acto.enlace);
   return <article className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
     <div className="flex flex-wrap gap-2 text-xs font-semibold">
+      {!acto.campana && <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-800">Evento independiente</span>}
       {acto.origen === 'oficial' && <span className="rounded-full bg-indigo-50 px-2 py-1 text-indigo-800">Programa oficial</span>}
       {acto.comercio && <span className="rounded-full bg-amber-50 px-2 py-1 text-amber-900">Establecimiento asociado</span>}
       {acto.estado !== 'confirmado' && acto.estado && <span className="rounded-full bg-rose-50 px-2 py-1 text-rose-800">{estados[acto.estado]}</span>}
@@ -32,7 +33,7 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false }) {
     {acto.horario && <p>{acto.horario}</p>}
     {acto.lugar && <p>{acto.lugar}</p>}
     {acto.organizador && <p>Organiza {acto.organizador}</p>}
-    {acto.precio && <p>Precio {acto.precio}</p>}
+    {acto.precio && <p>{precioVisible(acto.precio)}</p>}
     {acto.descripcion && <p className="whitespace-pre-line break-words">{acto.descripcion}</p>}
     {['cartel', 'foto'].map(campo => {
       const url = imagenes[campo] || archivos[campo];
@@ -57,7 +58,9 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
     setDatos(null);
     setPdf('');
     setError('');
-    repo.cargar(campanaInicial?.id ?? null).then(resultado => {
+    const id = campanaInicial?.id ?? null;
+    Promise.all([repo.cargar(id), tema && id ? repo.cargar(null) : null]).then(([seleccion, independientes]) => {
+      const resultado = { ...seleccion, actos: [...seleccion.actos, ...(independientes?.actos || [])] };
       if (!vigente) return;
       setDatos(resultado);
       if (resultado.programa?.ruta) repo.enlace(resultado.programa.ruta).then(url => {
@@ -65,7 +68,7 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
       }).catch(() => { if (vigente) setError('El PDF no está disponible temporalmente.'); });
     }).catch(() => { if (vigente) setError('No se pudo cargar la programación.'); });
     return () => { vigente = false; };
-  }, [repo, campanaInicial]);
+  }, [repo, campanaInicial, tema]);
 
   return <section className="mx-auto max-w-3xl space-y-4 px-4 py-6 pb-24">
     {volver && <button type="button" className="underline" onClick={volver}>Volver a Agenda</button>}

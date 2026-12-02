@@ -1,4 +1,4 @@
-.admin-layout {
+.admin-layout, .agenda-ensayo {
   --navy: #101c32;
   --ink: #18263c;
   --muted: #52647a;
@@ -6,6 +6,8 @@
   --canvas: #f3f6fa;
   --blue: #214f9c;
   --side: 250px;
+}
+.admin-layout {
   min-height: 100dvh;
   background: var(--canvas);
   color: var(--ink);
