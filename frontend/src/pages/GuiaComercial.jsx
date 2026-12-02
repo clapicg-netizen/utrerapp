@@ -21,7 +21,7 @@ function Card({ comercio, abrirFicha, children }) {
   return <button type="button" className={className} onClick={event => abrirFicha(event, comercio)}>{children}</button>;
 }
 
-export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInicial = "" }) {
+export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInicial = "", comercioInicial = null }) {
   const [comercios, setComercios] = useState([]);
   const [categoriaSel, setCategoriaSel] = useState(categoriaInicial);
   const [comercioSel, setComercioSel] = useState(null);
@@ -38,6 +38,7 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
     }
   ]);
   const opener = useRef(null);
+  const fichaInicialAbierta = useRef(false);
   const closeButton = useRef(null);
 
   const [fotoAmpliada, setFotoAmpliada] = useState(null);
@@ -49,6 +50,13 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
     cargarComercios();
     cargarSponsors();
   }, []);
+
+  useEffect(() => {
+    if (!comercioInicial || fichaInicialAbierta.current || cargando) return;
+    fichaInicialAbierta.current = true;
+    const ficha = comercios.find(c => String(c.id) === comercioInicial);
+    if (ficha) setComercioSel(ficha);
+  }, [comercioInicial, cargando, comercios]);
 
   const cargarComercios = async () => {
     setCargando(true);

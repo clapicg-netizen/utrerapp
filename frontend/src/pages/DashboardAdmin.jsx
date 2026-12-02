@@ -19,13 +19,15 @@ import EditorComercio from './admin/EditorComercio';
 import { categoriasBase, leerFilas } from './admin/modelos';
 import ResumenAdmin from './admin/ResumenAdmin';
 import VistaFicha from './admin/VistaFicha';
+import GestorAgenda from '../agenda/GestorAgenda';
+import { navidadDisponible } from '../agenda/repositorio';
 import GestorCultural from '../cultura/Gestor';
 import { culturaDB, culturaPruebas } from '../cultura/supabaseCultural';
 import './admin/dashboard.css';
 
 const modulos = [
   ['inicio', 'Inicio', LayoutDashboard], ['comercios', 'Comercios', Store], ['anuncios', 'Anuncios', Megaphone],
-  ['agenda', 'Agenda', Calendar, !culturaDB], ['noticias', 'Noticias', Newspaper, true], ['sanidad', 'Sanidad', Activity, true],
+  ['agenda', 'Agenda', Calendar, !culturaDB && !navidadDisponible], ['noticias', 'Noticias', Newspaper, true], ['sanidad', 'Sanidad', Activity, true],
   ['usuarios', 'Usuarios', Users, true], ['estadisticas', 'Estadísticas', BarChart3, true],
   ...(marketEnabled ? [['utreramarket', 'UtreraMarket', Store]] : []),
   ...(motorEnabled ? [['motor', 'UtrerApp Motor', CarFront]] : []),
@@ -41,6 +43,7 @@ export default function DashboardAdmin({ soloAgenda = false, motorInicial = fals
 
 function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false, motorInicial = false }) {
   const [seccion, setSeccion] = useState(soloAgenda ? 'agenda' : motorInicial ? 'motor' : 'inicio');
+  const [agendaActiva, setAgendaActiva] = useState(culturaDB ? 'teatro' : 'eventos');
   const [menu, setMenu] = useState(false);
   const [editor, setEditor] = useState(null);
   const [pendiente, setPendiente] = useState(false);
@@ -186,7 +189,18 @@ function Panel({ salir, mensajeAcceso, adminId, soloAgenda = false, motorInicial
               cancelar={() => navegar('anuncios', null)} guardado={guardado} />
           : anuncios.data && <DirectorioAnuncios filas={anuncios.data} crear={() => navegar('anuncios', { fila: null })} ocupado={ocupado}
               editar={fila => navegar('anuncios', { fila })} activar={activar} eliminar={fila => setConfirmacion({ tipo: 'anuncios', fila })} />)}
-        {seccion === 'agenda' && culturaDB && <GestorCultural onDirty={setPendiente} onBusy={setOcupado} />}
+        {seccion === 'agenda' && <>
+          {navidadDisponible && !soloAgenda && <nav className="mb-4 flex flex-wrap gap-2" aria-label="Secciones de Agenda">
+            {culturaDB && <button className="admin-button" aria-pressed={agendaActiva === 'teatro'} disabled={ocupado} onClick={() => {
+              if (agendaActiva !== 'teatro' && puedeSalir()) { setAgendaActiva('teatro'); setPendiente(false); }
+            }}>Teatro</button>}
+            <button className="admin-button" aria-pressed={agendaActiva === 'eventos'} disabled={ocupado} onClick={() => {
+              if (agendaActiva !== 'eventos' && puedeSalir()) { setAgendaActiva('eventos'); setPendiente(false); }
+            }}>Eventos y campañas</button>
+          </nav>}
+          {culturaDB && (soloAgenda || agendaActiva === 'teatro') && <GestorCultural onDirty={setPendiente} onBusy={setOcupado} />}
+          {navidadDisponible && !soloAgenda && agendaActiva === 'eventos' && <GestorAgenda comercios={comercios.data || []} onDirty={setPendiente} onBusy={setOcupado} />}
+        </>}
         {sinDesarrollar && <section className="admin-surface admin-empty admin-pending">
           <Icono size={30} aria-hidden="true" /><h2>Pendiente de desarrollo</h2>
           <p>La gestión de {titulo.toLowerCase()} todavía no está disponible en este panel.</p>

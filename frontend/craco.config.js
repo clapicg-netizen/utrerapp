@@ -9,6 +9,10 @@ if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF ==
   process.env.REACT_APP_CULTURA_SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY || "";
 }
 
+if (process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "codex/agenda-cultural") {
+  process.env.REACT_APP_NAVIDAD_ENSAYO = "true";
+}
+
 if (process.env.VERCEL_ENV === "production") {
   const url = process.env.REACT_APP_SUPABASE_URL || process.env.REACT_APP_CULTURA_SUPABASE_URL;
   const anonKey = process.env.REACT_APP_SUPABASE_ANON_KEY || process.env.REACT_APP_CULTURA_SUPABASE_ANON_KEY;

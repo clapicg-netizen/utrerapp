@@ -1,4 +1,5 @@
 // src/pages/MenuAgenda.jsx
+import { navidadDisponible } from '../agenda/repositorio';
 import React from "react";
 import { ArrowLeft, ArrowRight, CalendarDays } from "lucide-react";
 
@@ -47,6 +48,12 @@ export default function MenuAgenda({ setPaginaActual }) {
             <ArrowRight size={16} />
           </div>
         </div>
+
+        {navidadDisponible && <button type="button" onClick={() => setPaginaActual("navidad")}
+          className="flex w-full items-center justify-between rounded-3xl bg-emerald-950 p-5 text-left text-white shadow-md">
+          <span><strong>Programación navideña</strong><span className="block text-xs text-emerald-100">Actos de la campaña y programa completo</span></span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>}
 
         {/* TARJETA 2: EVENTOS CULTURALES GENERALES */}
         <div
