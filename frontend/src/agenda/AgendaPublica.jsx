@@ -3,19 +3,19 @@ import CarteleraAgenda from './Cartelera';
 import { inicioNavidad } from './modelo.mjs';
 import { repositorioAgenda } from './repositorio';
 
-export default function AgendaPublica({ navidad = false, volver }) {
+export default function AgendaPublica({ navidad = false, volver, repo = repositorioAgenda }) {
   const [campanas, setCampanas] = useState([]);
   const [seleccion, setSeleccion] = useState(navidad ? undefined : null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let vigente = true;
-    repositorioAgenda.campanas().then(lista => {
+    repo.campanas().then(lista => {
       if (!vigente) return;
       setCampanas(lista);
       if (navidad) setSeleccion(lista.find(c => c.id === 'navidad-' + inicioNavidad()) ?? lista.find(c => c.id.startsWith('navidad-')));
     }).catch(() => { if (vigente) setError(true); });
     return () => { vigente = false; };
-  }, [navidad]);
+  }, [navidad, repo]);
   if (navidad && !seleccion) return <section className="mx-auto max-w-3xl space-y-3 p-5">
     <button className="underline" onClick={volver}>Volver a Agenda</button>
     <h1 className="text-xl font-bold">Programación navideña</h1>
@@ -29,6 +29,6 @@ export default function AgendaPublica({ navidad = false, volver }) {
         {campanas.map(c => <option value={c.id} key={c.id}>{c.titulo}</option>)}
       </select>
     </label>}
-    <CarteleraAgenda repo={repositorioAgenda} campanaInicial={seleccion} tema={seleccion?.id.startsWith('navidad-')} volver={volver} />
+    <CarteleraAgenda repo={repo} campanaInicial={seleccion} tema={seleccion?.id.startsWith('navidad-')} volver={volver} />
   </>;
 }

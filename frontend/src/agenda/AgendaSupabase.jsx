@@ -10,7 +10,7 @@ const cliente = clave && createClient('https://bkpusgqsatyymqbisjcv.supabase.co'
   auth: { storageKey: 'utrerapp-agenda-pruebas-auth', detectSessionInUrl: false },
 });
 const repo = cliente && crearRepositorioAgenda(cliente);
-const repoPublico = clave && crearRepositorioAgenda(createClient('https://bkpusgqsatyymqbisjcv.supabase.co', clave, {
+export const repoPublico = clave && crearRepositorioAgenda(createClient('https://bkpusgqsatyymqbisjcv.supabase.co', clave, {
   auth: { storageKey: 'utrerapp-agenda-pruebas-publica', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 }));
 
