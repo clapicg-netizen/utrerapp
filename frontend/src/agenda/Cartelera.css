@@ -55,7 +55,7 @@
 @media (min-width: 850px) { .agenda-rejilla { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 540px) { .agenda-rejilla { grid-template-columns: minmax(0,1fr); } .agenda-media { height: 155px; } }
 
-.agenda-acceso-navidad, .agenda-aniversario {
+.agenda-aniversario {
   display: flex;
   width: 100%;
   align-items: center;
@@ -67,9 +67,6 @@
   color: #fff;
   text-align: left;
 }
-.agenda-acceso-navidad > span { flex: 1; }
-.agenda-acceso-navidad strong, .agenda-acceso-navidad small { display: block; }
-.agenda-acceso-navidad small { color: #fbebba; }
 .agenda-aniversario { flex-direction: column; align-items: flex-start; gap: .15rem; }
 .agenda-aniversario span { color: #fbebba; }
 .agenda-media--navidad {
@@ -104,14 +101,6 @@
   height: auto;
   color: #dabc72;
 }
-.agenda-acceso-navidad {
-  margin-block: .55rem;
-  background: linear-gradient(105deg, #fdf5df, #edf5e9);
-  border-color: #ac9358;
-  color: #183f30;
-}
-.agenda-acceso-navidad small { color: #354d3d; }
-.agenda-acceso-navidad:hover { background: #f6ead0; }
 .agenda-aviso { margin-block: .8rem; }
 .agenda-aviso a { text-decoration: underline; }
 .agenda-aniversario { margin-bottom: .8rem; }

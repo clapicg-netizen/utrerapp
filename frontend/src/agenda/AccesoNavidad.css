@@ -1,0 +1,50 @@
+.agenda-acceso-navidad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 88px;
+  align-items: center;
+  column-gap: clamp(.75rem, 2vw, 1.5rem);
+  width: 100%;
+  margin-block: .55rem;
+  padding: .55rem .9rem .55rem 1.15rem;
+  border: 1px solid #967746;
+  border-radius: .9rem;
+  background: radial-gradient(ellipse at 94% 35%, #31583b 0%, transparent 57%), linear-gradient(112deg, #102e24, #123b2d);
+  box-shadow: inset 0 0 0 3px #e4bd6812;
+  color: #fff8e6;
+  text-align: left;
+  cursor: pointer;
+}
+.agenda-acceso-navidad:hover { border-color: #f5cc7a; }
+.agenda-acceso-navidad:focus-visible { outline: 3px solid #b58129; outline-offset: 3px; }
+.agenda-acceso-navidad__texto strong {
+  display: block;
+  font-size: clamp(1.14rem, 2.4vw, 1.58rem);
+  font-weight: 800;
+  line-height: 1.13;
+}
+.agenda-acceso-navidad__texto small { display: block; margin-top: .2rem; color: #f3d58e; font-size: .81rem; }
+.agenda-acceso-navidad__accion {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: .4rem;
+  padding: .36rem .65rem;
+  border-radius: .45rem;
+  background: #f4d38b;
+  color: #173229;
+  font-size: .78rem;
+  font-weight: 800;
+}
+.agenda-acceso-navidad:hover .agenda-acceso-navidad__accion { background: #ffe5ad; }
+.agenda-acceso-navidad__arbol { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) {
+  .agenda-acceso-navidad {
+    grid-template-columns: minmax(0, 1fr) minmax(52px, 23%);
+    grid-template-rows: auto auto;
+    gap: .35rem .45rem;
+    padding: .65rem .65rem .65rem .8rem;
+  }
+  .agenda-acceso-navidad__texto { grid-area: 1 / 1; }
+  .agenda-acceso-navidad__accion { grid-area: 2 / 1; }
+  .agenda-acceso-navidad__arbol { grid-area: 1 / 2 / 3; align-self: center; }
+}
