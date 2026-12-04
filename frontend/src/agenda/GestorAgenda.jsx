@@ -13,9 +13,12 @@ const imagenTipos = 'image/jpeg,image/png,image/webp';
 function CamposActo({ datos, cambiar }) {
   return campos.map(campo => campo === 'categoria' ? <Campo key={campo} etiqueta="Categoría" aria-label="Categoría del acto"
     opciones={[[ '', 'Automática' ], ...Object.entries(categorias)]} value={categoriaValida(datos.categoria) || datos.categoria || ''}
-    onChange={event => cambiar('categoria', event.target.value)} /> : <Campo key={campo} etiqueta={etiquetas[campo]} value={datos[campo] ?? ''}
+    onChange={event => cambiar('categoria', event.target.value)} /> : campo === 'precision_mapa' ?
+    <Campo key={campo} etiqueta={etiquetas[campo]} value={datos[campo] ?? ''}
+      opciones={[[ '', 'Sin coordenadas propias' ], ['verificado', 'Ubicación verificada'], ['referencia', 'Punto de referencia aproximado']]}
+      onChange={event => cambiar(campo, event.target.value)} /> : <Campo key={campo} etiqueta={etiquetas[campo]} value={datos[campo] ?? ''}
     type={campo === 'fecha' ? 'date' : campo === 'hora' ? 'time' : campo === 'enlace' ? 'url' : 'text'}
-    placeholder={campo === 'precio' ? 'Gratis, 8,50 € o desde 5 €' : undefined}
+    placeholder={campo === 'precio' ? 'Gratis, 8,50 € o desde 5 €' : campo === 'coordenadas_mapa' ? '37.18, -5.78' : undefined}
     multilinea={campo === 'descripcion'} ancho={campo === 'descripcion'} onChange={event => cambiar(campo, event.target.value)} />);
 }
 
@@ -41,7 +44,7 @@ function EditorActo({ ficha, campana, comercios, repo, ocupado, operar, volver, 
     onDirty(true);
     setDatos(actual => ({ ...actual, [campo]: valor }));
   }
-  const fichaVista = { ...datos, comercio: comercios.find(c => String(c.id) === String(datos.comercio_id)) };
+  const fichaVista = { ...datos, campana: campana?.id ?? null, comercio: comercios.find(c => String(c.id) === String(datos.comercio_id)) };
   function preparar() {
     const normalizado = normalizarActo(datos);
     const errores = validarActo(normalizado, campana);

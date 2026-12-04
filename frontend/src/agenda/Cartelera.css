@@ -142,3 +142,20 @@
 .agenda-foto-sede { min-width: 0; margin: 0; }
 .agenda-foto-sede figcaption { display: grid; gap: .2rem; margin-top: .35rem; font-size: .8rem; }
 .agenda-foto-sede a { text-decoration: underline; }
+
+.agenda-ruta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 48px;
+  padding: .6rem 1rem;
+  color: white;
+  background: #19543e;
+  border-radius: .65rem;
+  font-weight: 750;
+}
+.agenda-ruta:hover { background: #103d2d; }
+.agenda-ruta:focus-visible, .agenda-pin:focus-visible { outline: 2px solid #781c3b; outline-offset: 3px; }
+.agenda-ubicacion p { margin-top: .4rem; }
+.agenda-pin { display: inline-block; padding-block: .35rem; font-size: .88rem; text-decoration: underline; }

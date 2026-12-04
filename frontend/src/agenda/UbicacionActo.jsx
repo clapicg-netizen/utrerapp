@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
+import { coordenadasMapa, enlacesMapa } from './mapas.mjs';
 import datos from './navidadUbicaciones.json';
 
 export function ubicacionActo(acto) {
@@ -8,16 +9,23 @@ export function ubicacionActo(acto) {
 }
 
 export function ComoLlegar({ acto }) {
-  const mapa = ubicacionActo(acto)?.mapa;
-  if (!mapa) return null;
+  const coordenadas = coordenadasMapa(acto.coordenadas_mapa);
+  const mapa = coordenadas && acto.precision_mapa
+    ? { ...coordenadas, estado_geo: acto.precision_mapa }
+    : ubicacionActo(acto)?.mapa;
+  const enlaces = enlacesMapa(mapa);
+  if (!enlaces) return null;
   const referencia = mapa.estado_geo === 'referencia';
-  const destino = encodeURIComponent(mapa.latitud + ',' + mapa.longitud);
   return <div className="agenda-ubicacion">
-    <a className="inline-flex items-center gap-2 underline" target="_blank" rel="noopener noreferrer"
-      href={'https://www.google.com/maps/dir/?api=1&destination=' + destino}>
-      <MapPin size={17} aria-hidden="true" />{referencia ? 'Cómo llegar al punto de referencia' : 'Cómo llegar'}
+    <a className="agenda-ruta" href={enlaces.ruta} aria-describedby={'precision-mapa-' + (acto.id || 'nuevo')}>
+      <MapPin size={20} aria-hidden="true" />Cómo llegar
     </a>
-    <p>{referencia ? 'Punto de referencia' : mapa.etiqueta_mapa}{mapa.direccion && ' · ' + mapa.direccion}</p>
+    <p id={'precision-mapa-' + (acto.id || 'nuevo')}>
+      <strong>{referencia ? 'Punto de referencia aproximado' : 'Ubicación verificada'}</strong>
+      {mapa.etiqueta_mapa && mapa.etiqueta_mapa !== 'Ubicación' && ' · ' + mapa.etiqueta_mapa}
+      {mapa.direccion && ' · ' + mapa.direccion}
+    </p>
+    <a className="agenda-pin" href={enlaces.mapa}>Ver punto en Google Maps</a>
   </div>;
 }
 

@@ -1,8 +1,10 @@
+import { coordenadasMapa } from './mapas.mjs';
 import { categoriaValida } from './categorias.mjs';
 
 export const etiquetas = {
   titulo: 'Título', descripcion: 'Descripción', fecha: 'Fecha', hora: 'Hora',
   horario: 'Horario o indicaciones', lugar: 'Lugar', organizador: 'Organizador',
+  coordenadas_mapa: 'Coordenadas (latitud, longitud)', precision_mapa: 'Precisión de la ubicación',
   precio: 'Precio', categoria: 'Categoría', enlace: 'Enlace externo HTTPS',
 };
 export const campos = Object.keys(etiquetas);
@@ -26,6 +28,11 @@ export function validarActo(datos, campana) {
       const url = new URL(datos.enlace);
       if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
     } catch { errores.push('El enlace debe ser una URL HTTPS válida.'); }
+  }
+  if (datos.coordenadas_mapa || datos.precision_mapa) {
+    if (!coordenadasMapa(datos.coordenadas_mapa) || !['verificado', 'referencia'].includes(datos.precision_mapa)) {
+      errores.push('Indica coordenadas decimales válidas y selecciona su precisión.');
+    }
   }
   if (datos.categoria && !categoriaValida(datos.categoria)) errores.push('Elige una categoría válida.');
   for (const [campo, limite] of Object.entries({ descripcion: 6000, horario: 180, lugar: 250, organizador: 250, precio: 120, enlace: 2000 })) {
