@@ -5,18 +5,23 @@ import { Aviso, Campo, Imagen } from './Controles';
 import { cargarFicha, medios, prepararFicha, tiposFicha } from './modelos';
 import { esCorreoComercialValido } from '../../lib/correoComercial';
 import VistaFicha from './VistaFicha';
+import EditorPedidos from '../../pedidos/EditorPedidos';
+import { leerPedidos, prepararPedidos } from '../../pedidos/modelo';
 
-const pestanas = ['Datos generales', 'Contacto', 'Web y redes sociales', 'Multimedia', 'Promoción', 'Configuración de ficha'];
+const pestanas = ['Datos generales', 'Contacto', 'Web y redes sociales', 'Multimedia', 'Promoción', 'Configuración de ficha', 'Pedidos por WhatsApp'];
 
 export default function EditorComercio({ ficha, categorias, adminId, pendiente, ocupado, cancelar, guardado }) {
   const [original] = useState(() => cargarFicha(ficha));
   const [formulario, setFormulario] = useState(original);
+  const [pedidosOriginal] = useState(() => leerPedidos(ficha));
+  const [pedidos, setPedidos] = useState(pedidosOriginal);
+  const pedidosEditados = JSON.stringify(pedidos) !== JSON.stringify(pedidosOriginal);
   const [activa, setActiva] = useState(0);
   const [mensaje, setMensaje] = useState(null);
   const [vista, setVista] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const archivos = useRef(new Map());
-  const sucio = JSON.stringify(formulario) !== JSON.stringify(original);
+  const sucio = JSON.stringify(formulario) !== JSON.stringify(original) || pedidosEditados;
 
   useEffect(() => { pendiente(sucio); }, [pendiente, sucio]);
   useEffect(() => {
@@ -31,12 +36,14 @@ export default function EditorComercio({ ficha, categorias, adminId, pendiente, 
     };
   }
 
+  function anexarArchivo(archivo) {
+    const url = URL.createObjectURL(archivo);
+    archivos.current.set(url, { archivo, remoto: null });
+    return url;
+  }
+
   function anexar(event, nombre) {
-    const nuevos = Array.from(event.target.files, archivo => {
-      const url = URL.createObjectURL(archivo);
-      archivos.current.set(url, { archivo, remoto: null });
-      return url;
-    });
+    const nuevos = Array.from(event.target.files, anexarArchivo);
     event.target.value = '';
     if (!nuevos.length) return;
     setFormulario(actual => ({
@@ -57,13 +64,27 @@ export default function EditorComercio({ ficha, categorias, adminId, pendiente, 
       setMensaje({ error: true, texto: 'Introduce un correo electrónico comercial válido o deja el campo vacío.' });
       return null;
     }
+    let datos;
     try {
-      return prepararFicha(formulario);
+      datos = prepararFicha(formulario);
     } catch {
       setActiva(5);
       setMensaje({ error: true, texto: 'Revisa el formato JSON de los datos especiales.' });
       return null;
     }
+    if (pedidosEditados) {
+      try {
+        if (datos.datos_especiales != null && (typeof datos.datos_especiales !== 'object' || Array.isArray(datos.datos_especiales))) {
+          throw new Error('Los datos especiales deben ser un objeto JSON para guardar los pedidos.');
+        }
+        datos.datos_especiales = { ...datos.datos_especiales, pedidos_whatsapp: prepararPedidos(pedidos, { vista: true }) };
+      } catch (error) {
+        setActiva(6);
+        setMensaje({ error: true, texto: error.message });
+        return null;
+      }
+    }
+    return datos;
   }
 
   async function guardar(event) {
@@ -91,6 +112,11 @@ export default function EditorComercio({ ficha, categorias, adminId, pendiente, 
       const galeria = [];
       for (const url of datos.galeria_urls) galeria.push(await publicar(url));
       datos.galeria_urls = galeria;
+      if (pedidosEditados) {
+        for (const producto of datos.datos_especiales.pedidos_whatsapp.productos) {
+          producto.imagen_producto = await publicar(producto.imagen_producto);
+        }
+      }
       const resultado = ficha
         ? await actualizarComercio(ficha.id, null, datos)
         : await crearComercio(datos);
@@ -194,6 +220,8 @@ export default function EditorComercio({ ficha, categorias, adminId, pendiente, 
           {activa === 5 && <>
             <Campo etiqueta="Datos especiales de la ficha (JSON)" multilinea ancho spellCheck={false} {...campo('datos_especiales_json')} />
           </>}
+          {activa === 6 && <EditorPedidos pedidos={pedidos} cambiar={setPedidos} anexar={anexarArchivo}
+            archivoLocal={url => archivos.current.get(url)?.archivo} />}
         </div>
         <Aviso mensaje={mensaje} />
         <footer className="admin-editor-actions">

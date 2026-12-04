@@ -24,10 +24,11 @@ export default function VistaFicha({ ficha, archivoLocal, cerrar }) {
   } else {
     contenido = <FichaComercialEstandar comercio={ficha} ampliarFoto={setFoto} />;
   }
+  const cartaAdicional = (escaparate || ficha.tipo_ficha !== 'especial2') && ficha.datos_especiales?.pedidos_whatsapp;
   return <Dialogo titulo="Vista previa de la ficha" cerrar={cerrar} className={escaparate ? 'admin-preview-wide' : 'admin-preview'}>
     {foto ? <>
       <button className="admin-button" onClick={() => setFoto(null)}>Volver a la ficha</button>
       <img className="admin-expanded-photo" src={foto} alt="Fotografía ampliada" />
-    </> : contenido}
+    </> : <>{contenido}{cartaAdicional && <FichaComida borrador={ficha} compacta />}</>}
   </Dialogo>;
 }

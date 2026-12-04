@@ -1,3 +1,9 @@
 
 frontend/src/pages/Conso.jsx
 frontend/src/pages/Conso.jsx
+
+# Entorno local y compilaciones que pueden incorporar configuración privada.
+/.env
+/backend/.env
+/memory/test_credentials.md
+/frontend/build.zip

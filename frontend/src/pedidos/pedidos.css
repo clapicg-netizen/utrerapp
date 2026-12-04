@@ -1,0 +1,72 @@
+.pedidos {
+  --pedidos-tinta: #252222;
+  --pedidos-acento: #76283d;
+  --pedidos-linea: #e9ded7;
+  color: var(--pedidos-tinta);
+  background: #f9f5ef;
+  border: 1px solid var(--pedidos-linea);
+  border-radius: 20px;
+  padding: clamp(12px, 3vw, 26px);
+  margin-block: 14px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.pedidos h2, .pedidos h3, .pedidos p { margin: 0; }
+.pedidos h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.15; }
+.pedidos h3 { font-weight: 750; line-height: 1.25; }
+.pedidos p { margin-top: 8px; }
+.pedidos-meta, .pedidos-categorias { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.pedidos-meta span, .pedidos-carrito h3 { display: flex; gap: 7px; align-items: center; }
+.pedidos-meta span { border: 1px solid var(--pedidos-linea); border-radius: 20px; padding: 5px 9px; font-size: .9rem; }
+.pedidos button, .pedidos-principal {
+  font: inherit; font-weight: 700; border: 1px solid var(--pedidos-linea);
+  border-radius: 9px; background: #fff; color: var(--pedidos-acento);
+  padding: 7px 12px; min-height: 42px; cursor: pointer; text-decoration: none;
+}
+.pedidos button[aria-pressed=true], .pedidos .pedidos-principal {
+  background: var(--pedidos-acento); border-color: var(--pedidos-acento); color: #fff;
+}
+.pedidos button:disabled { opacity: .55; cursor: default; }
+.pedidos-columnas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.pedidos-lista { display: grid; gap: 10px; align-content: start; }
+.pedidos-producto {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px;
+  border: 1px solid var(--pedidos-linea); background: #fff; border-radius: 13px;
+}
+.pedidos-producto img { width: 72px; height: 72px; object-fit: cover; border-radius: 9px; }
+.pedidos-producto > div { flex: 1 1 120px; min-width: 0; }
+.pedidos-producto small { color: var(--pedidos-acento); font-weight: 700; }
+.pedidos-producto p { font-size: .92rem; margin: 4px 0; }
+.pedidos-carrito {
+  min-width: 0; align-self: start; background: #fff; padding: 15px;
+  border: 1px solid var(--pedidos-linea); border-radius: 14px;
+}
+.pedidos-carrito form, .pedidos-revision { display: grid; gap: 10px; }
+.pedidos-carrito label { display: grid; gap: 4px; font-weight: 650; }
+.pedidos-carrito input, .pedidos-carrito select, .pedidos-carrito textarea {
+  width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid #af9d94;
+  border-radius: 7px; padding: 7px; color: inherit; background: #fff; font: inherit;
+}
+.pedidos-linea, .pedidos-totales > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pedidos-cantidad { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
+.pedidos-cantidad button { min-width: 42px; }
+.pedidos-totales { margin: 0; border-top: 1px solid var(--pedidos-linea); padding-top: 8px; }
+.pedidos-totales dd { margin: 0; }
+.pedidos-totales div:last-child { font-weight: 800; }
+.pedidos-revision pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; border-radius: 8px; padding: 10px; background: #f9f5ef; font: inherit; }
+.pedidos-principal { text-align: center; }
+.pedidos-aviso { font-weight: 700; }
+.pedidos-editor { display: grid; gap: 12px; }
+.pedidos-editor-producto {
+  display: grid; gap: 9px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  min-width: 0; border: 1px solid #ded6d2; border-radius: 10px; padding: 10px;
+}
+.pedidos-editor-producto legend { padding-inline: 6px; font-weight: 700; }
+.pedidos-editor-producto .admin-photo { width: 72px; height: 72px; overflow: hidden; border-radius: 8px; }
+.pedidos-editor-producto .admin-photo img { width: 100%; height: 100%; object-fit: cover; }
+.pedidos { container-type: inline-size; }
+@container (min-width: 670px) {
+  .pedidos-columnas { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+}
+.pedidos-salto { display: inline-block; color: var(--pedidos-acento); font-weight: 750; margin-top: 10px; }
+@container (min-width: 670px) { .pedidos-salto { display: none; } }

@@ -230,7 +230,7 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
                   /* SI ES FICHA ESPECIAL 2 (COMIDA) */
                   <>
                     <EnlaceCorreoComercial correo={comercioSel.correo_comercial} className="mb-3 inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200" />
-                    <FichaComida negocioId={comercioSel.id} />
+                    <FichaComida key={comercioSel.id} comercio={comercioSel} />
                   </>
                 ) : comercioSel.subcategoria && comercioSel.subcategoria.toLowerCase().includes('landing') ? (
                   /* SI LA SUBCATEGORÍA CONTIENE "LANDING" */
@@ -240,6 +240,8 @@ export default function GuiaComercial({ categoriaInicial = "Todos", busquedaInic
                 ) : (
                   <FichaComercialEstandar comercio={comercioSel} ampliarFoto={setFotoAmpliada} />
                 )}
+                {(escaparateSeleccionado || comercioSel.tipo_ficha !== 'especial2') && comercioSel.datos_especiales?.pedidos_whatsapp &&
+                  <FichaComida key={comercioSel.id} comercio={comercioSel} compacta />}
               </div>
 
           </div>
