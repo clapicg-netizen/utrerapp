@@ -54,3 +54,32 @@
 .agenda-ampliar span { display: block; padding: 6px; }
 @media (min-width: 850px) { .agenda-rejilla { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 540px) { .agenda-rejilla { grid-template-columns: minmax(0,1fr); } .agenda-media { height: 155px; } }
+
+.agenda-acceso-navidad, .agenda-aniversario {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: .8rem;
+  padding: .9rem 1rem;
+  border: 1px solid #2c5b49;
+  border-radius: .9rem;
+  background: #173c30;
+  color: #fff;
+  text-align: left;
+}
+.agenda-acceso-navidad > span { flex: 1; }
+.agenda-acceso-navidad strong, .agenda-acceso-navidad small { display: block; }
+.agenda-acceso-navidad small { color: #fbebba; }
+.agenda-aniversario { flex-direction: column; align-items: flex-start; gap: .15rem; }
+.agenda-aniversario span { color: #fbebba; }
+.agenda-media--navidad {
+  display: grid;
+  place-items: center;
+  height: 4.5rem;
+  aspect-ratio: auto;
+  color: #f3d994;
+  background: linear-gradient(120deg, #15342a, #28634d);
+}
+.agenda-grupo > h2 { margin: 1rem 0 .55rem; font-size: 1.3rem; font-weight: 700; }
+.agenda-filtro-fecha { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.agenda-filtro-fecha select { max-width: 100%; border: 1px solid #94a3b8; border-radius: .45rem; background: #fff; padding: .45rem; }

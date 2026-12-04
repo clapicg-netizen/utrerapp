@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Clock3, MapPin } from 'lucide-react';
+import { ArrowUpRight, Clock3, MapPin, Sparkles } from 'lucide-react';
 import { categoriaActo, categorias } from './categorias.mjs';
 import './Cartelera.css';
+import { actoVigente, momentoUtrera } from './fechas.mjs';
 import { estados, fechaVisible, ordenarActos, precioVisible } from './modelo.mjs';
 
 function urlSegura(valor) {
@@ -58,20 +59,21 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false, amplia
       {!ensayo && <a className="underline" href={'/?vista=ficha-comercial&comercio=' + encodeURIComponent(acto.comercio.id)}>Ver ficha comercial</a>}
       {ensayo && <a className="underline" target="_blank" rel="noopener noreferrer" href={'/?vista=gestor-navidad&ficha=' + encodeURIComponent(acto.comercio.id)}>Ver ficha comercial</a>}
     </div>}
-    {enlace && <a className="underline" href={enlace} target="_blank" rel="noopener noreferrer">Más información</a>}
+    {enlace && <a className="underline" href={enlace} target="_blank" rel="noopener noreferrer">{enlace.startsWith('https://www.giglon.com/') ? 'Consultar cartelera del Teatro' : 'Más información'}</a>}
   </article>;
 }
 
 const mes = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' });
 
-function TarjetaActo({ acto, repo, abrir }) {
+function TarjetaActo({ acto, repo, abrir, tema }) {
   const archivos = useArchivos(acto, repo);
   const imagen = archivos.cartel || archivos.foto;
   const grupo = acto.origen === 'oficial' ? ['oficial', 'Programa oficial'] :
     acto.comercio ? ['comercio', acto.comercio.nombre] : ['privado', 'Actividad privada'];
   return <article className="agenda-tarjeta">
     <button type="button" onClick={abrir} aria-label={'Ver detalles de ' + acto.titulo}>
-      {imagen && <div className="agenda-media"><img src={imagen} alt="" loading="lazy" decoding="async" /></div>}
+      {imagen ? <div className="agenda-media"><img src={imagen} alt="" loading="lazy" decoding="async" /></div>
+        : tema && <div className="agenda-media agenda-media--navidad" aria-hidden="true"><Sparkles size={34} /></div>}
       <div className="agenda-cuerpo">
         <div className="agenda-linea">
           <time className="agenda-fecha" dateTime={acto.fecha} aria-label={fechaVisible(acto.fecha)}>
@@ -88,7 +90,7 @@ function TarjetaActo({ acto, repo, abrir }) {
         </div>
         <div className="agenda-meta">
           {acto.lugar && <span><MapPin size={15} aria-hidden="true" />{acto.lugar}</span>}
-          {(acto.hora || acto.horario) && <span><Clock3 size={15} aria-hidden="true" />{acto.hora?.slice(0, 5) || acto.horario}</span>}
+          {(acto.hora || acto.horario) && <span><Clock3 size={15} aria-hidden="true" />{acto.horario || acto.hora?.slice(0, 5)}</span>}
         </div>
         {acto.estado && acto.estado !== 'confirmado' && <p className="agenda-estado">{estados[acto.estado]}</p>}
         <div className="agenda-pie">
@@ -123,6 +125,17 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
   const [datos, setDatos] = useState(null);
   const [pdf, setPdf] = useState('');
   const [categoria, setCategoria] = useState('');
+  const [fecha, setFecha] = useState('');
+  const [momento, setMomento] = useState(momentoUtrera);
+  useEffect(() => {
+    const actualizar = () => setMomento(momentoUtrera());
+    const intervalo = window.setInterval(actualizar, 15_000);
+    window.addEventListener('focus', actualizar);
+    return () => {
+      window.clearInterval(intervalo);
+      window.removeEventListener('focus', actualizar);
+    };
+  }, []);
   const [detalle, setDetalle] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -130,6 +143,7 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
     setDatos(null);
     setDetalle(null);
     setCategoria('');
+    setFecha('');
     setPdf('');
     setError('');
     const id = campanaInicial?.id ?? null;
@@ -144,8 +158,13 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
     return () => { vigente = false; };
   }, [repo, campanaInicial, tema]);
 
-  const actos = ordenarActos(datos?.actos || []);
-  const filtrados = categoria ? actos.filter(acto => categoriaActo(acto) === categoria) : actos;
+  const [hoy] = momento;
+  const actos = ordenarActos(datos?.actos || []).filter(acto => actoVigente(acto, momento));
+  const filtrados = actos.filter(acto => (!categoria || categoriaActo(acto) === categoria) && (!fecha || acto.fecha === fecha));
+  const hoyActos = filtrados.filter(acto => acto.fecha === hoy);
+  const proximos = filtrados.filter(acto => acto.fecha > hoy);
+  const tarjetas = lista => lista.map(acto =>
+    <TarjetaActo key={acto.id} acto={acto} repo={repo} tema={tema} abrir={() => setDetalle(acto)} />);
 
   return <section className="agenda-cartelera">
     {volver && <button type="button" className="agenda-volver" onClick={volver}>Volver a Agenda</button>}
@@ -153,16 +172,35 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
       <h1>{campanaInicial?.titulo || 'Eventos culturales'}</h1>
       {pdf && <a href={pdf} target="_blank" rel="noopener noreferrer">Abrir programa completo (PDF)</a>}
     </div>
+    {tema && <p className="agenda-aviso">Programación sujeta a modificaciones.</p>}
+    {campanaInicial?.id === 'navidad-2026' && hoy <= '2027-01-05' && <button type="button" className="agenda-aniversario"
+      onClick={() => { setFecha('2027-01-05'); setCategoria(''); }}>
+      <strong>50º aniversario de la Cabalgata de Reyes Magos</strong>
+      <span>5 de enero · 17:30 · Salida desde Álvarez Quintero</span>
+    </button>}
     {error && <p role="alert">{error}</p>}
     {!datos && !error && <p role="status">Cargando programación…</p>}
+    {!!actos.length && <label className="agenda-filtro-fecha">Fecha
+      <select value={fecha} onChange={event => setFecha(event.target.value)}>
+        <option value="">Todas las fechas</option>
+        {[...new Set(actos.map(acto => acto.fecha))].map(dia =>
+          <option key={dia} value={dia}>{dia === hoy ? 'Hoy · ' : ''}{fechaVisible(dia)}</option>)}
+      </select>
+    </label>}
     {!!actos.length && <nav className="agenda-filtros" aria-label="Filtrar por categoría">
       {[[ '', 'Todos' ], ...Object.entries(categorias)].map(([id, nombre]) =>
         <button key={id} type="button" aria-pressed={categoria === id} onClick={() => setCategoria(id)}>{nombre}</button>)}
     </nav>}
-    {datos && !actos.length && <p>Todavía no hay actos publicados.</p>}
-    {!!actos.length && !filtrados.length && <p role="status">No hay actos de esta categoría.</p>}
-    <div className="agenda-rejilla">{filtrados.map(acto =>
-      <TarjetaActo key={acto.id} acto={acto} repo={repo} abrir={() => setDetalle(acto)} />)}</div>
+    {datos && !actos.length && <p>No hay próximos actos publicados.</p>}
+    {!!actos.length && !filtrados.length && <p role="status">No hay actos para los filtros seleccionados.</p>}
+    {datos && (!fecha || fecha === hoy) && <section className="agenda-grupo" aria-label="Actos de hoy">
+      <h2>Hoy</h2>
+      {hoyActos.length ? <div className="agenda-rejilla">{tarjetas(hoyActos)}</div> : <p>No hay más actos para hoy.</p>}
+    </section>}
+    {!!proximos.length && <section className="agenda-grupo" aria-label="Próximos actos">
+      <h2>Próximos actos</h2>
+      <div className="agenda-rejilla">{tarjetas(proximos)}</div>
+    </section>}
     {detalle && <DetalleActo acto={detalle} repo={repo} cerrar={() => setDetalle(null)} ensayo={ensayo} />}
   </section>;
 }

@@ -1,3 +1,4 @@
+import AccesoNavidad from '../agenda/AccesoNavidad';
 import { motorEnabled, motorUrl } from '../motor/Motor';
 import ConsoHomeCard from '../conso/ConsoHomeCard';
 import { MarketBanner } from '../market/MarketEntry';
@@ -123,6 +124,7 @@ export default function Home({ setPaginaActual }) {
         </form>
         )}
       </header>
+      <AccesoNavidad abrir={() => setPaginaActual('navidad')} />
         {marketEnabled && <MarketBanner />}
 
       <section aria-labelledby="mobile-home-priorities">
