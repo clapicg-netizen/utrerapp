@@ -11,6 +11,8 @@ import Sanidad from './pages/Sanidad';
 import AdminSanidad from './pages/AdminSanidad';
 import AgendaGestiones from './pages/AgendaGestiones';
 import QueVer from './pages/QueVer';
+import AgendaPublica from './agenda/AgendaPublica';
+import { navidadDisponible } from './agenda/repositorio';
 import MenuAgenda from './pages/MenuAgenda';
 import Conso from './pages/Conso';
 import ConsoPreviewRoute from './conso/ConsoPreviewRoute';
@@ -77,7 +79,11 @@ export default function App() {
 
     const vistaParam = params.get('vista');
 
-    if (vistaParam === 'cultura' || vistaParam === 'teatro') {
+    if (vistaParam === 'ficha-comercial') {
+      setPaginaActual('ficha-comercial');
+    } else if (vistaParam === 'navidad' && navidadDisponible) {
+      setPaginaActual('navidad');
+    } else if (vistaParam === 'cultura' || vistaParam === 'teatro') {
       setPaginaActual('teatro');
     } else if (vistaParam === 'trenes' || vistaParam === 'cercanias') {
       setPaginaActual('cercanias');
@@ -149,6 +155,14 @@ export default function App() {
 
       case 'menu-agenda':
         return <MenuAgenda setPaginaActual={setPaginaActual} />;
+
+      case 'ficha-comercial':
+        return <GuiaComercial comercioInicial={new URLSearchParams(window.location.search).get('comercio')} />;
+
+      case 'navidad':
+      case 'eventos':
+        return navidadDisponible ? <AgendaPublica key={paginaActual} navidad={paginaActual === 'navidad'} volver={() => setPaginaActual('menu-agenda')} />
+          : <MenuAgenda setPaginaActual={setPaginaActual} />;
 
       case 'teatro':
         return <Teatro setPaginaActual={setPaginaActual} />;

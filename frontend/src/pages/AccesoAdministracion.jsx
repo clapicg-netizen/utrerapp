@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motorPreview, retornoRecuperacion, supabase } from '../lib/supabaseClient';
+import { adminPruebas, motorPreview, retornoRecuperacion, supabase } from '../lib/supabaseClient';
 
 const claveRecuperacion = 'utrerapp-admin-recuperacion';
 const claseCampo = 'w-full p-3 bg-slate-50 border border-slate-300 rounded-xl';
@@ -87,7 +87,9 @@ export default function AccesoAdministracion({ children }) {
     setMensaje('');
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: motorPreview
+        redirectTo: adminPruebas
+          ? window.location.origin + '/?vista=admin-utrera&recuperar=1'
+          : motorPreview
           ? window.location.origin + '/?vista=admin-motor&recuperar=1'
           : 'https://www.utrerapp.com/admin?recuperar=1',
       });

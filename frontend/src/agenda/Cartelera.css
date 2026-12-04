@@ -1,0 +1,138 @@
+.agenda-cartelera {
+  --agenda-tinta: #251b25;
+  --agenda-muted: #645661;
+  --agenda-vino: #781c3b;
+  --agenda-borde: #e6dce1;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 36px) clamp(14px, 3vw, 28px) 6rem;
+  color: var(--agenda-tinta);
+}
+.agenda-cartelera * { box-sizing: border-box; }
+.agenda-cartelera .agenda-volver { display: inline-block; margin-bottom: 14px; color: var(--agenda-vino); font-weight: 700; }
+.agenda-cabecera {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px;
+  padding: clamp(22px, 4vw, 44px); border-radius: 22px;
+  background: linear-gradient(115deg,#421326 0%,#781c3b 72%,#91405b 100%); color: #fff;
+}
+.agenda-cabecera--navidad { background: linear-gradient(115deg,#102a24,#1d503f); }
+.agenda-cabecera h1 { margin: 0; font-size: clamp(1.75rem,4vw,3rem); font-weight: 800; line-height: 1.08; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.agenda-cabecera a { color: #fff; padding: 10px 14px; border: 1px solid #ffffff80; border-radius: 9px; font-weight: 700; }
+.agenda-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.agenda-filtros button { padding: 8px 13px; min-height: 40px; border: 1px solid var(--agenda-borde); border-radius: 999px; background: #fff; color: var(--agenda-tinta); font-weight: 700; }
+.agenda-filtros button[aria-pressed=true] { background: var(--agenda-vino); border-color: var(--agenda-vino); color: #fff; }
+.agenda-rejilla { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 255px),1fr)); gap: 16px; }
+.agenda-tarjeta { min-width: 0; border: 1px solid var(--agenda-borde); border-radius: 16px; background: #fff; box-shadow: 0 7px 20px #381a2e0c; overflow: hidden; }
+.agenda-tarjeta > button { display: flex; flex-direction: column; width: 100%; height: 100%; text-align: left; background: transparent; color: inherit; }
+.agenda-tarjeta > button:hover .agenda-titulo { text-decoration: underline; text-underline-offset: 3px; }
+.agenda-tarjeta > button:focus-visible { outline-offset: -3px; }
+.agenda-media { width: 100%; height: clamp(132px, 20vw, 184px); display: grid; place-items: center; padding: 6px; background: #f0e8ec; }
+.agenda-media img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.agenda-cuerpo { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 15px; flex: 1; width: 100%; }
+.agenda-linea { display: flex; align-items: flex-start; gap: 10px; }
+.agenda-fecha { flex: 0 0 48px; display: grid; place-content: center; min-height: 48px; padding: 4px; border-radius: 10px; background: #f6e8ed; color: var(--agenda-vino); text-align: center; line-height: 1; }
+.agenda-fecha strong { font-size: 1.3rem; }
+.agenda-fecha span { font-size: .75rem; margin-top: 3px; text-transform: uppercase; }
+.agenda-titulo { font-size: 1.05rem; font-weight: 800; line-height: 1.23; overflow-wrap: anywhere; }
+.agenda-etiquetas { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; color: var(--agenda-muted); font-size: .76rem; font-weight: 700; }
+.agenda-origen--oficial { color: #1c5352; }
+.agenda-origen--comercio { color: #744607; }
+.agenda-estado { color: #9c2140; font-weight: 750; }
+.agenda-meta { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 4px; color: var(--agenda-muted); font-size: .86rem; }
+.agenda-meta > span { display: inline-flex; align-items: baseline; gap: 5px; overflow-wrap: anywhere; }
+.agenda-meta svg { flex: 0 0 auto; align-self: center; }
+.agenda-pie { margin-top: auto; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid #f0e8ec; }
+.agenda-pie strong { color: var(--agenda-vino); font-size: .92rem; }
+.agenda-pie span { display: inline-flex; align-items: center; gap: 4px; color: var(--agenda-vino); font-weight: 750; font-size: .8rem; }
+.agenda-cartelera button:focus-visible, .agenda-detalle button:focus-visible { outline: 2px solid #781c3b; outline-offset: 2px; }
+.agenda-detalle { width: min(94vw, 48rem); max-height: 92vh; margin: auto; overflow: auto; border: 1px solid #e6dce1; border-radius: 18px; background: #fff; color: #251b25; padding: 0; }
+.agenda-detalle::backdrop { background: #20141d99; }
+.agenda-detalle header { padding: 12px 16px; display: flex; justify-content: flex-end; gap: 10px; border-bottom: 1px solid #e6dce1; }
+.agenda-detalle header button { min-height: 40px; padding: 5px 12px; border: 1px solid #e6dce1; border-radius: 8px; color: #781c3b; font-weight: 750; }
+.agenda-detalle .agenda-lamina { display: block; width: 100%; height: auto; max-height: 76vh; object-fit: contain; background: #f0e8ec; }
+.agenda-ampliar { display: block; width: fit-content; max-width: 100%; border: 1px solid #e6dce1; border-radius: 12px; padding: 4px; color: #781c3b; font-weight: 700; }
+.agenda-ampliar span { display: block; padding: 6px; }
+@media (min-width: 850px) { .agenda-rejilla { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 540px) { .agenda-rejilla { grid-template-columns: minmax(0,1fr); } .agenda-media { height: 155px; } }
+
+.agenda-acceso-navidad, .agenda-aniversario {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: .8rem;
+  padding: .9rem 1rem;
+  border: 1px solid #2c5b49;
+  border-radius: .9rem;
+  background: #173c30;
+  color: #fff;
+  text-align: left;
+}
+.agenda-acceso-navidad > span { flex: 1; }
+.agenda-acceso-navidad strong, .agenda-acceso-navidad small { display: block; }
+.agenda-acceso-navidad small { color: #fbebba; }
+.agenda-aniversario { flex-direction: column; align-items: flex-start; gap: .15rem; }
+.agenda-aniversario span { color: #fbebba; }
+.agenda-media--navidad {
+  display: grid;
+  place-items: center;
+  height: 4.5rem;
+  aspect-ratio: auto;
+  color: #f3d994;
+  background: linear-gradient(120deg, #15342a, #28634d);
+}
+.agenda-grupo > h2 { margin: 1rem 0 .55rem; font-size: 1.3rem; font-weight: 700; }
+.agenda-filtro-fecha { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.agenda-filtro-fecha select { max-width: 100%; border: 1px solid #94a3b8; border-radius: .45rem; background: #fff; padding: .45rem; }
+
+.agenda-cabecera--navidad {
+  position: relative;
+  isolation: isolate;
+  min-height: 9rem;
+  align-items: center;
+  padding-right: clamp(70px, 15vw, 180px);
+  border: 1px solid #a98943;
+  background: radial-gradient(ellipse at top right, #426c50, transparent 65%), linear-gradient(115deg, #102a24, #204b39);
+  box-shadow: inset 0 0 0 4px #dabb6533;
+}
+.agenda-cabecera--navidad h1 { color: #fff2c6; }
+.agenda-cabecera-arbol {
+  position: absolute;
+  z-index: -1;
+  right: clamp(15px, 5vw, 75px);
+  bottom: 15%;
+  width: clamp(50px, 9vw, 107px);
+  height: auto;
+  color: #dabc72;
+}
+.agenda-acceso-navidad {
+  margin-block: .55rem;
+  background: linear-gradient(105deg, #fdf5df, #edf5e9);
+  border-color: #ac9358;
+  color: #183f30;
+}
+.agenda-acceso-navidad small { color: #354d3d; }
+.agenda-acceso-navidad:hover { background: #f6ead0; }
+.agenda-aviso { margin-block: .8rem; }
+.agenda-aviso a { text-decoration: underline; }
+.agenda-aniversario { margin-bottom: .8rem; }
+.agenda-rejilla { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 620px) {
+  .agenda-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .agenda-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.agenda-media { aspect-ratio: auto; height: 9rem; }
+.agenda-media--vacia { display: flex; align-items: center; justify-content: center; gap: .8rem; color: #781c3b; }
+.agenda-media--navidad { color: #ffe0a0; background: radial-gradient(ellipse at 50% 90%, #356248, transparent 68%), #183d30; }
+.agenda-detalle { width: min(94vw, 61rem); }
+.agenda-detalle > article { padding: clamp(.85rem, 2.6vw, 1.75rem); border: 0; box-shadow: none; }
+.agenda-sesiones { padding: .8rem 1rem 0; }
+.agenda-galeria { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.agenda-galeria:empty { display: none; }
+.agenda-galeria > .agenda-ampliar { width: 100%; min-width: 0; text-align: center; }
+.agenda-galeria img { width: 100%; height: clamp(12rem, 35vw, 22rem); object-fit: contain; }
+@media (min-width: 760px) {
+  .agenda-galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agenda-galeria > :only-child { grid-column: 1 / -1; }
+}
