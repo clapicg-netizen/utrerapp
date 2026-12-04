@@ -83,3 +83,62 @@
 .agenda-grupo > h2 { margin: 1rem 0 .55rem; font-size: 1.3rem; font-weight: 700; }
 .agenda-filtro-fecha { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
 .agenda-filtro-fecha select { max-width: 100%; border: 1px solid #94a3b8; border-radius: .45rem; background: #fff; padding: .45rem; }
+
+.agenda-cabecera--navidad {
+  position: relative;
+  isolation: isolate;
+  min-height: 9rem;
+  align-items: center;
+  padding-right: clamp(70px, 15vw, 180px);
+  border: 1px solid #a98943;
+  background: radial-gradient(ellipse at top right, #426c50, transparent 65%), linear-gradient(115deg, #102a24, #204b39);
+  box-shadow: inset 0 0 0 4px #dabb6533;
+}
+.agenda-cabecera--navidad h1 { color: #fff2c6; }
+.agenda-cabecera-arbol {
+  position: absolute;
+  z-index: -1;
+  right: clamp(15px, 5vw, 75px);
+  bottom: 15%;
+  width: clamp(50px, 9vw, 107px);
+  height: auto;
+  color: #dabc72;
+}
+.agenda-acceso-navidad {
+  margin-block: .55rem;
+  background: linear-gradient(105deg, #fdf5df, #edf5e9);
+  border-color: #ac9358;
+  color: #183f30;
+}
+.agenda-acceso-navidad small { color: #354d3d; }
+.agenda-acceso-navidad:hover { background: #f6ead0; }
+.agenda-aviso { margin-block: .8rem; }
+.agenda-aviso a { text-decoration: underline; }
+.agenda-aniversario { margin-bottom: .8rem; }
+.agenda-rejilla { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 620px) {
+  .agenda-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .agenda-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.agenda-media { aspect-ratio: auto; height: 9rem; }
+.agenda-media--vacia { display: flex; align-items: center; justify-content: center; gap: .8rem; color: #781c3b; }
+.agenda-media--navidad { color: #ffe0a0; background: radial-gradient(ellipse at 50% 90%, #356248, transparent 68%), #183d30; }
+.agenda-detalle { width: min(94vw, 61rem); }
+.agenda-detalle > article { padding: clamp(.85rem, 2.6vw, 1.75rem); border: 0; box-shadow: none; }
+.agenda-sesiones { padding: .8rem 1rem 0; }
+.agenda-galeria { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.agenda-galeria:empty { display: none; }
+.agenda-galeria > .agenda-ampliar { width: 100%; min-width: 0; text-align: center; }
+.agenda-galeria img { width: 100%; height: clamp(12rem, 35vw, 22rem); object-fit: contain; }
+@media (min-width: 760px) {
+  .agenda-galeria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agenda-galeria > :only-child { grid-column: 1 / -1; }
+}
+
+.agenda-ubicacion { color: #194e3b; font-weight: 650; }
+.agenda-ubicacion p { font-size: .88rem; font-weight: 400; }
+.agenda-foto-sede { min-width: 0; margin: 0; }
+.agenda-foto-sede figcaption { display: grid; gap: .2rem; margin-top: .35rem; font-size: .8rem; }
+.agenda-foto-sede a { text-decoration: underline; }

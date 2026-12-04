@@ -1,0 +1,724 @@
+{
+  "sesiones": {
+    "d7d34ad0-852a-517f-bbd1-f4d23d34c710": {
+      "lugar": "Glorieta de Pío XII",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Glorieta de Pío XII, 41710 Utrera",
+        "latitud": 37.1806,
+        "longitud": -5.77871,
+        "etiqueta_mapa": "Lugar del encendido y salida del pasacalles"
+      }
+    },
+    "d5012cb8-5cd7-5a79-9767-46197a7ea6dc": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "594886cf-dce9-565d-bed1-4ab2905d7337": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "e22c25bc-1362-5228-855d-5ae303326f67": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "6f3ffe12-70f8-57c1-9bb8-b8b5d0a5a4bc": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "ce0a8281-462d-5224-9894-d3cbd2ac0ad0": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "32d595e5-1faf-5aa8-9381-9288d5faab6f": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "663058ad-77b0-5a0c-9e6f-a425943180f3": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "98c20703-b7ac-54ca-8fea-951d244c1a1a": {
+      "lugar": "Plaza de Gibaxa",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 2, 41710 Utrera",
+        "latitud": 37.1833326,
+        "longitud": -5.7817313,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "4e4452a6-9520-537c-89e5-7c3d4acdfcd7": {
+      "lugar": "Peña Curro de Utrera",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Pérez Galdós, 11, 41710 Utrera",
+        "latitud": 37.1798335,
+        "longitud": -5.7792399,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "94c9801d-a3f4-5474-b1d4-87daed61f10e": {
+      "lugar": "Convento de las Hermanas de la Cruz",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Iglesia de Nuestra Señora de los Dolores, calle San Fernando, 33, 41710 Utrera",
+        "latitud": 37.1778307,
+        "longitud": -5.7813976,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "dff58030-aa48-56fc-9e75-1fab7bfa4807": {
+      "lugar": "Teatro Municipal Enrique de la Cuadra",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Sevilla, s/n, 41710 Utrera",
+        "latitud": 37.18293,
+        "longitud": -5.782461,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "teatro-enrique-cuadra"
+    },
+    "222986ec-d8e6-542f-97d8-0405b315a63e": {
+      "lugar": "Explanada del Santuario de Consolación",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "Paseo de Consolación, s/n, explanada del Santuario, 41710 Utrera",
+        "latitud": 37.191802,
+        "longitud": -5.767323,
+        "etiqueta_mapa": "Lugar de referencia"
+      },
+      "foto": "santuario-consolacion"
+    },
+    "4d37d903-df1a-5902-9ee5-c012c73184e0": {
+      "lugar": "Plaza del Altozano",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza del Altozano, 41710 Utrera",
+        "latitud": 37.1815199,
+        "longitud": -5.7812323,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "plaza-altozano"
+    },
+    "3464c703-1c51-53e8-88ac-6f151df9af25": {
+      "lugar": "Glorieta de Pío XII",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Glorieta de Pío XII, 41710 Utrera",
+        "latitud": 37.1806,
+        "longitud": -5.77871,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "e12d479b-6e20-5628-af22-db09af00e61a": {
+      "lugar": "Peña Curro de Utrera",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Pérez Galdós, 11, 41710 Utrera",
+        "latitud": 37.1798335,
+        "longitud": -5.7792399,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "b055930c-4398-590a-9cc0-75e445a02d33": {
+      "lugar": "Recinto ferial (salida)",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "Recinto Ferial de Utrera, calle Bulería, 2, 41710 Utrera",
+        "latitud": 37.1901165,
+        "longitud": -5.7714507,
+        "etiqueta_mapa": "Salida: punto de referencia"
+      }
+    },
+    "9339a23b-cb00-522c-bd13-4e5733fdbe63": {
+      "lugar": "Plaza del Altozano",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza del Altozano, 41710 Utrera",
+        "latitud": 37.1815199,
+        "longitud": -5.7812323,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "plaza-altozano"
+    },
+    "ff7ff1bf-b1e2-5be1-8a65-cb16ce2fc91b": {
+      "lugar": "Iglesia de Nuestra Señora del Carmen",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Capilla del Carmen de Salesianos, avenida San Juan Bosco, 13, 41710 Utrera",
+        "latitud": 37.18193,
+        "longitud": -5.77791,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "53031074-43ed-52a0-aded-1580e606f790": {
+      "lugar": "Plaza de toros",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Avenida Constelación Corona Boreal, 38, 41710 Utrera",
+        "latitud": 37.191857,
+        "longitud": -5.774185,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "3e85e3e1-5aa6-55a1-aa40-8c16d5e02ad1": {
+      "lugar": "Plaza del Altozano",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza del Altozano, 41710 Utrera",
+        "latitud": 37.1815199,
+        "longitud": -5.7812323,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "plaza-altozano"
+    },
+    "3966465e-659d-504e-a5a7-981e3957fb22": {
+      "lugar": "Biblioteca Municipal",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Álvarez Quintero, 39, 41710 Utrera",
+        "latitud": 37.183471,
+        "longitud": -5.782287,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "biblioteca-municipal"
+    },
+    "c4fc48ef-2bad-5c5f-ae12-80f2e50f5e4c": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "8ff84c4e-65f5-5e7b-bc9d-e737ef761ee7": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "d868619f-13c3-5a73-abd6-7f413e80932a": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "741836e3-8002-598e-82f0-de1d4fd2edc5": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "89b5891e-de61-5e4e-b0e4-b654cfec2f05": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "30a964e1-653c-5206-b513-97e45e985444": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "91eb021d-59f2-5874-af3a-235cd462b0e6": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "e5a3b98b-3042-56ca-af67-df6e7e635c46": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "1ebc7519-99b2-51f0-aa33-07b958d3272e": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "8d725eaa-85d2-58b3-9d77-438cfd726d4c": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "de9de41f-329b-5276-b31e-d026863aed06": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "0de868e7-aa22-57b8-8678-590868c9f22d": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "deb270e2-7529-52f7-a3c0-6165d651122c": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "712d9d3a-2f95-5ec1-a111-5437a7afeeb5": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "928e133e-62bc-57dc-9053-5dc3e3800f39": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "460e1fa3-bfa4-5914-b501-6281757718d2": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "2204262f-5819-59df-b5e1-2f8b73a43ce3": {
+      "lugar": "Casa Surga",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "María Auxiliadora, 9, 41710 Utrera",
+        "latitud": 37.183347,
+        "longitud": -5.77874,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "83ad3d88-0879-5812-82eb-7a425fca892e": {
+      "lugar": "Glorieta de Pío XII",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Glorieta de Pío XII, 41710 Utrera",
+        "latitud": 37.1806,
+        "longitud": -5.77871,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "bb459256-2072-5659-b1c1-7751ce981d2a": {
+      "lugar": "Biblioteca Municipal",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Álvarez Quintero, 39, 41710 Utrera",
+        "latitud": 37.183471,
+        "longitud": -5.782287,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "biblioteca-municipal"
+    },
+    "9324526f-4982-5adf-be6d-ed4056d118d5": {
+      "lugar": "Biblioteca Municipal",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Álvarez Quintero, 39, 41710 Utrera",
+        "latitud": 37.183471,
+        "longitud": -5.782287,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "biblioteca-municipal"
+    },
+    "6ede8703-787b-5b5d-9476-9d594425898f": {
+      "lugar": "Capilla de San Bartolomé",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "Avenida San Juan Bosco, 41710 Utrera (portal por confirmar)",
+        "latitud": 37.18209,
+        "longitud": -5.77849,
+        "etiqueta_mapa": "Lugar de referencia"
+      }
+    },
+    "cffdcd6b-7b9a-53a7-a02c-ef3bdcf4dd54": {
+      "lugar": "Santuario de Consolación",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Paseo de Consolación, s/n, 41710 Utrera",
+        "latitud": 37.1921752,
+        "longitud": -5.7669093,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "santuario-consolacion"
+    },
+    "2b7cb2bd-9bff-550c-a53f-0cf9c7370e7a": {
+      "lugar": "Plaza de toros (salida)",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "Avenida Constelación Corona Boreal, 38, 41710 Utrera",
+        "latitud": 37.191857,
+        "longitud": -5.774185,
+        "etiqueta_mapa": "Salida: punto de referencia"
+      }
+    },
+    "e3c3ca57-f3f0-5ac2-9efb-2e867895ee2f": {
+      "lugar": "Parroquia de Santa María",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Parroquia de Santa María de la Mesa, plaza Porche de Santa María, 7, 41710 Utrera",
+        "latitud": 37.17946,
+        "longitud": -5.78064,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "parroquia-santa-maria"
+    },
+    "33a310f9-9bac-569f-936f-a4b6856d1a2c": {
+      "lugar": "Casa de la Cultura",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Rodrigo Caro, 3, 41710 Utrera",
+        "latitud": 37.1799398,
+        "longitud": -5.7814929,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "casa-cultura"
+    },
+    "cb51d829-595a-5740-b915-a5c20ee8a52c": {
+      "lugar": "Casa de la Cultura",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Rodrigo Caro, 3, 41710 Utrera",
+        "latitud": 37.1799398,
+        "longitud": -5.7814929,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "casa-cultura"
+    },
+    "948c0629-a95f-5a1b-960e-afffbbff0c45": {
+      "lugar": "Casa de la Cultura",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Rodrigo Caro, 3, 41710 Utrera",
+        "latitud": 37.1799398,
+        "longitud": -5.7814929,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "casa-cultura"
+    },
+    "033041a0-e843-576d-bc28-d2bc68bcf0bd": {
+      "lugar": "Plaza del Altozano",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza del Altozano, 41710 Utrera",
+        "latitud": 37.1815199,
+        "longitud": -5.7812323,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "plaza-altozano"
+    },
+    "ae36f425-5d24-58d9-8318-57e226a13685": {
+      "lugar": "Biblioteca Municipal",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Álvarez Quintero, 39, 41710 Utrera",
+        "latitud": 37.183471,
+        "longitud": -5.782287,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "biblioteca-municipal"
+    },
+    "a1c15e4d-b4ee-5681-b5ec-3a5915058a77": {
+      "lugar": "Biblioteca Municipal",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Álvarez Quintero, 39, 41710 Utrera",
+        "latitud": 37.183471,
+        "longitud": -5.782287,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "biblioteca-municipal"
+    },
+    "0e6b9b96-ca7b-5ff9-ac54-215ca680cd08": {
+      "lugar": "Biblioteca Municipal",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Álvarez Quintero, 39, 41710 Utrera",
+        "latitud": 37.183471,
+        "longitud": -5.782287,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "biblioteca-municipal"
+    },
+    "2f137758-5524-5f6d-b44b-0f9b800e6cc4": {
+      "lugar": "Plaza del Altozano (salida)",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "Plaza del Altozano, 41710 Utrera",
+        "latitud": 37.1815199,
+        "longitud": -5.7812323,
+        "etiqueta_mapa": "Salida: punto de referencia"
+      },
+      "foto": "plaza-altozano"
+    },
+    "b018873f-3637-507e-9918-7b27cb5ec4c4": {
+      "lugar": "Teatro Municipal Enrique de la Cuadra",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Calle Sevilla, s/n, 41710 Utrera",
+        "latitud": 37.18293,
+        "longitud": -5.782461,
+        "etiqueta_mapa": "Ubicación"
+      },
+      "foto": "teatro-enrique-cuadra"
+    },
+    "d18a1613-c3c7-530d-a629-ac13ab3ffd6b": {
+      "lugar": "Plaza de toros",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Avenida Constelación Corona Boreal, 38, 41710 Utrera",
+        "latitud": 37.191857,
+        "longitud": -5.774185,
+        "etiqueta_mapa": "Ubicación"
+      }
+    },
+    "b5f589b2-f17e-5bb6-bf73-7456c44c6d90": {
+      "lugar": "Plaza Maestro Milla",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "Plaza Maestro Milla, junto a avenida del Matadero, 41710 Utrera",
+        "latitud": 37.17670102,
+        "longitud": -5.77985643,
+        "etiqueta_mapa": "Lugar de referencia"
+      }
+    },
+    "1a2d7632-b3f5-5635-96fe-11c886dddeb3": {
+      "lugar": "Salesianos (salida)",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "Salesianos Utrera, avenida San Juan Bosco, 13, 41710 Utrera",
+        "latitud": 37.18217,
+        "longitud": -5.7781385,
+        "etiqueta_mapa": "Salida: punto de referencia"
+      }
+    },
+    "84558546-1e97-5653-b811-ca6f321aee47": {
+      "lugar": "Ayuntamiento de Utrera (llegada)",
+      "mapa": {
+        "estado_geo": "verificado",
+        "direccion": "Plaza de Gibaxa, 1, 41710 Utrera",
+        "latitud": 37.1833272,
+        "longitud": -5.7815341,
+        "etiqueta_mapa": "Llegada"
+      },
+      "foto": "ayuntamiento-gibaxa"
+    },
+    "7c6f860b-74ca-56fb-b780-52b60e10d562": {
+      "lugar": "Álvarez Quintero (salida)",
+      "mapa": {
+        "estado_geo": "referencia",
+        "direccion": "CEIP Álvarez Quintero, avenida de los Naranjos, 2, 41710 Utrera",
+        "latitud": 37.18621,
+        "longitud": -5.7771095,
+        "etiqueta_mapa": "Salida: punto de referencia"
+      }
+    }
+  },
+  "creditos": {
+    "plaza-altozano": {
+      "archivo": "fotos-sede/plaza-altozano.webp",
+      "lugar": "Plaza del Altozano",
+      "titulo_original": "Plaza Altozano Utrera frontal.jpg",
+      "autor": "Tirithel",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Plaza_Altozano_Utrera_frontal.jpg",
+      "fecha_origen": "2009-09-13 21:59:58",
+      "cambios": "Redimensionada y convertida a WebP, sin recorte. Copia derivada distribuida con la misma licencia.",
+      "ancho": 1120,
+      "alto": 840,
+      "bytes": 144988
+    },
+    "teatro-enrique-cuadra": {
+      "archivo": "fotos-sede/teatro-enrique-cuadra.webp",
+      "lugar": "Teatro Enrique de la Cuadra",
+      "titulo_original": "Teatro Enrique de la Cuadra Utrera.jpg",
+      "autor": "Tirithel",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Teatro_Enrique_de_la_Cuadra_Utrera.jpg",
+      "fecha_origen": "2009-09-13 19:34:31",
+      "cambios": "Redimensionada y convertida a WebP, sin recorte. Copia derivada distribuida con la misma licencia.",
+      "ancho": 1120,
+      "alto": 840,
+      "bytes": 89312
+    },
+    "santuario-consolacion": {
+      "archivo": "fotos-sede/santuario-consolacion.webp",
+      "lugar": "Santuario de Consolación",
+      "titulo_original": "Santuario consolacion UTRERA.jpg",
+      "autor": "Rafarodero",
+      "licencia": "CC BY-SA 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Santuario_consolacion_UTRERA.jpg",
+      "fecha_origen": "2011-09-26",
+      "cambios": "Redimensionada y convertida a WebP, sin recorte. Copia derivada distribuida con la misma licencia.",
+      "ancho": 1120,
+      "alto": 763,
+      "bytes": 171362
+    },
+    "casa-cultura": {
+      "archivo": "fotos-sede/casa-cultura.webp",
+      "lugar": "Casa de la Cultura",
+      "titulo_original": "Casa Cultura Utrera.jpg",
+      "autor": "Tirithel",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Casa_Cultura_Utrera.jpg",
+      "fecha_origen": "2009-09-13 22:29:21",
+      "cambios": "Redimensionada y convertida a WebP, sin recorte. Copia derivada distribuida con la misma licencia.",
+      "ancho": 840,
+      "alto": 1120,
+      "bytes": 184228
+    },
+    "ayuntamiento-gibaxa": {
+      "archivo": "fotos-sede/ayuntamiento-gibaxa.webp",
+      "lugar": "Ayuntamiento de Utrera",
+      "titulo_original": "Ayuntamiento de Utrera.jpg",
+      "autor": "CarlosVdeHabsburgo",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ayuntamiento_de_Utrera.jpg",
+      "fecha_origen": "2019-02-10 15:47:31",
+      "cambios": "Redimensionada y convertida a WebP, sin recorte. Copia derivada distribuida con la misma licencia.",
+      "ancho": 1084,
+      "alto": 1120,
+      "bytes": 130464
+    },
+    "parroquia-santa-maria": {
+      "archivo": "fotos-sede/parroquia-santa-maria.webp",
+      "lugar": "Parroquia Santa María de la Mesa",
+      "titulo_original": "Santa Maria Utrera.jpg",
+      "autor": "Tirithel",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Santa_Maria_Utrera.jpg",
+      "fecha_origen": "2009-09-13 22:18:05",
+      "cambios": "Redimensionada y convertida a WebP, sin recorte. Copia derivada distribuida con la misma licencia.",
+      "ancho": 840,
+      "alto": 1120,
+      "bytes": 134342
+    },
+    "biblioteca-municipal": {
+      "archivo": "fotos-sede/biblioteca-municipal.webp",
+      "lugar": "Casa Palacio Conde de la Maza, sede de la Biblioteca",
+      "titulo_original": "Casa Conde de la Maza Utrera.JPG",
+      "autor": "Tirithel",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Casa_Conde_de_la_Maza_Utrera.JPG",
+      "fecha_origen": "2009-09-13 19:28:24",
+      "cambios": "Redimensionada y convertida a WebP, sin recorte. Copia derivada distribuida con la misma licencia.",
+      "ancho": 1120,
+      "alto": 840,
+      "bytes": 150862
+    }
+  }
+}

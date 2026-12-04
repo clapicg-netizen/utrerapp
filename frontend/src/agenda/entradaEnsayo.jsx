@@ -16,7 +16,7 @@ const panel = '/?vista=admin-utrera';
 const agenda = '/?vista=agenda-publica-pruebas&campana=navidad';
 const consultas = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 const portada = '/?vista=portada-navidad';
-const pantalla = ['portada-navidad', 'navidad', 'teatro'].includes(vista)
+const pantalla = ['portada-navidad', 'navidad', 'teatro', 'eventos'].includes(vista)
   ? <QueryClientProvider client={consultas}>
     <p className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">Prueba privada de Navidad · <a href={portada} className="underline">Portada</a> · <a href={panel} className="underline">Panel de administración</a></p>
     <App />

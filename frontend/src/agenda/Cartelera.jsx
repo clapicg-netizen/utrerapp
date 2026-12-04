@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Clock3, MapPin, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Clock3, MapPin, Sparkles, TreePine } from 'lucide-react';
+import { ComoLlegar, FotoSede, ubicacionActo } from './UbicacionActo';
 import { categoriaActo, categorias } from './categorias.mjs';
 import './Cartelera.css';
 import { actoVigente, momentoUtrera } from './fechas.mjs';
@@ -41,10 +42,11 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false, amplia
     <p>{fechaVisible(acto.fecha)}{acto.hora && ' · ' + acto.hora.slice(0, 5)}</p>
     {acto.horario && <p>{acto.horario}</p>}
     {acto.lugar && <p>{acto.lugar}</p>}
+    <ComoLlegar acto={acto} />
     {acto.organizador && <p>Organiza {acto.organizador}</p>}
     {acto.precio && <p>{precioVisible(acto.precio)}</p>}
     {acto.descripcion && <p className="whitespace-pre-line break-words">{acto.descripcion}</p>}
-    {['cartel', 'foto'].map(campo => {
+    <div className="agenda-galeria">{['cartel', 'foto'].map(campo => {
       const url = imagenes[campo] || archivos[campo];
       if (!url) return null;
       const nombre = campo === 'cartel' ? 'Cartel del acto' : 'Fotografía del acto';
@@ -52,7 +54,7 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false, amplia
       return ampliar ? <button type="button" className="agenda-ampliar" key={campo} onClick={() => ampliar({ url, nombre })}>
         {imagen}<span>{campo === 'cartel' ? 'Ampliar cartel' : 'Ampliar fotografía'}</span>
       </button> : <React.Fragment key={campo}>{imagen}</React.Fragment>;
-    })}
+    })}{!acto.foto && !imagenes.foto && <FotoSede nombre={ubicacionActo(acto)?.foto} />}</div>
     {acto.comercio && <div className="flex flex-wrap items-center gap-3">
       {logo && <img className="size-10 rounded object-contain" src={logo} alt="" />}
       <strong>{acto.comercio.nombre}</strong>
@@ -65,15 +67,18 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false, amplia
 
 const mes = new Intl.DateTimeFormat('es-ES', { month: 'short', timeZone: 'UTC' });
 
-function TarjetaActo({ acto, repo, abrir, tema }) {
-  const archivos = useArchivos(acto, repo);
+function TarjetaActo({ sesiones, repo, abrir, tema }) {
+  const acto = sesiones[0];
+  const archivos = useArchivos(sesiones.find(sesion => sesion.cartel || sesion.foto) || acto, repo);
   const imagen = archivos.cartel || archivos.foto;
   const grupo = acto.origen === 'oficial' ? ['oficial', 'Programa oficial'] :
     acto.comercio ? ['comercio', acto.comercio.nombre] : ['privado', 'Actividad privada'];
   return <article className="agenda-tarjeta">
     <button type="button" onClick={abrir} aria-label={'Ver detalles de ' + acto.titulo}>
       {imagen ? <div className="agenda-media"><img src={imagen} alt="" loading="lazy" decoding="async" /></div>
-        : tema && <div className="agenda-media agenda-media--navidad" aria-hidden="true"><Sparkles size={34} /></div>}
+        : <div className={'agenda-media agenda-media--vacia' + (tema ? ' agenda-media--navidad' : '')} aria-hidden="true">
+          {tema ? <><Sparkles size={24} /><TreePine size={64} strokeWidth={1.2} /><Sparkles size={20} /></> : <Sparkles size={35} />}
+        </div>}
       <div className="agenda-cuerpo">
         <div className="agenda-linea">
           <time className="agenda-fecha" dateTime={acto.fecha} aria-label={fechaVisible(acto.fecha)}>
@@ -90,7 +95,7 @@ function TarjetaActo({ acto, repo, abrir, tema }) {
         </div>
         <div className="agenda-meta">
           {acto.lugar && <span><MapPin size={15} aria-hidden="true" />{acto.lugar}</span>}
-          {(acto.hora || acto.horario) && <span><Clock3 size={15} aria-hidden="true" />{acto.horario || acto.hora?.slice(0, 5)}</span>}
+          {sesiones.length > 1 ? <span><Clock3 size={15} aria-hidden="true" />{sesiones.length} sesiones · Ver horarios</span> : (acto.hora || acto.horario) && <span><Clock3 size={15} aria-hidden="true" />{acto.horario || acto.hora?.slice(0, 5)}</span>}
         </div>
         {acto.estado && acto.estado !== 'confirmado' && <p className="agenda-estado">{estados[acto.estado]}</p>}
         <div className="agenda-pie">
@@ -102,7 +107,9 @@ function TarjetaActo({ acto, repo, abrir, tema }) {
   </article>;
 }
 
-function DetalleActo({ acto, repo, cerrar, ensayo }) {
+function DetalleActo({ sesiones, inicial, repo, cerrar, ensayo }) {
+  const [seleccion, setSeleccion] = useState(inicial);
+  const acto = sesiones.find(sesion => sesion.id === seleccion) || sesiones[0];
   const ref = useRef(null);
   const [imagen, setImagen] = useState(null);
   useEffect(() => {
@@ -117,8 +124,27 @@ function DetalleActo({ acto, repo, cerrar, ensayo }) {
       <button type="button" onClick={cerrar}>Cerrar</button>
     </header>
     {imagen ? <img className="agenda-lamina" src={imagen.url} alt={imagen.nombre} /> :
-      <ActoNavideno acto={acto} repo={repo} ensayo={ensayo} ampliar={setImagen} />}
+      <>
+        {sesiones.length > 1 && <label className="agenda-filtro-fecha agenda-sesiones">Sesión
+          <select value={seleccion} onChange={event => setSeleccion(event.target.value)}>
+            {sesiones.map(sesion => <option key={sesion.id} value={sesion.id}>
+              {fechaVisible(sesion.fecha)}{(sesion.horario || sesion.hora) && ' · ' + (sesion.horario || sesion.hora.slice(0, 5))}
+            </option>)}
+          </select>
+        </label>}
+        <ActoNavideno acto={acto} repo={repo} ensayo={ensayo} ampliar={setImagen} />
+      </>}
   </dialog>;
+}
+
+function agrupar(actos) {
+  const grupos = new Map();
+  for (const acto of actos) {
+    const id = acto.serie || acto.id;
+    if (!grupos.has(id)) grupos.set(id, []);
+    grupos.get(id).push(acto);
+  }
+  return grupos;
 }
 
 export default function CarteleraAgenda({ repo, campanaInicial = null, tema = false, volver, ensayo = false }) {
@@ -161,18 +187,24 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
   const [hoy] = momento;
   const actos = ordenarActos(datos?.actos || []).filter(acto => actoVigente(acto, momento));
   const filtrados = actos.filter(acto => (!categoria || categoriaActo(acto) === categoria) && (!fecha || acto.fecha === fecha));
-  const hoyActos = filtrados.filter(acto => acto.fecha === hoy);
-  const proximos = filtrados.filter(acto => acto.fecha > hoy);
-  const tarjetas = lista => lista.map(acto =>
-    <TarjetaActo key={acto.id} acto={acto} repo={repo} tema={tema} abrir={() => setDetalle(acto)} />);
+  const series = agrupar(ordenarActos(datos?.actos || []));
+  const grupos = [...agrupar(filtrados).entries()];
+  const hoyActos = grupos.filter(([, sesiones]) => sesiones[0].fecha === hoy);
+  const proximos = grupos.filter(([, sesiones]) => sesiones[0].fecha > hoy);
+  const tarjetas = lista => lista.map(([id, sesiones]) =>
+    <TarjetaActo key={id} sesiones={sesiones} repo={repo} tema={tema}
+      abrir={() => setDetalle({ sesiones: series.get(id), inicial: sesiones[0].id })} />);
 
   return <section className="agenda-cartelera">
     {volver && <button type="button" className="agenda-volver" onClick={volver}>Volver a Agenda</button>}
     <div className={'agenda-cabecera' + (tema ? ' agenda-cabecera--navidad' : '')}>
+      {tema && <TreePine className="agenda-cabecera-arbol" size={80} strokeWidth={1.1} aria-hidden="true" />}
       <h1>{campanaInicial?.titulo || 'Eventos culturales'}</h1>
       {pdf && <a href={pdf} target="_blank" rel="noopener noreferrer">Abrir programa completo (PDF)</a>}
     </div>
-    {tema && <p className="agenda-aviso">Programación sujeta a modificaciones.</p>}
+    {tema && <p className="agenda-aviso">Programación sujeta a modificaciones.
+      {campanaInicial?.id === 'navidad-2026' && <> <a href="https://www.utrera.org/navidad-utrera-2026-2027-programacion/" target="_blank" rel="noopener noreferrer">Programa municipal</a></>}
+    </p>}
     {campanaInicial?.id === 'navidad-2026' && hoy <= '2027-01-05' && <button type="button" className="agenda-aniversario"
       onClick={() => { setFecha('2027-01-05'); setCategoria(''); }}>
       <strong>50º aniversario de la Cabalgata de Reyes Magos</strong>
@@ -201,6 +233,6 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
       <h2>Próximos actos</h2>
       <div className="agenda-rejilla">{tarjetas(proximos)}</div>
     </section>}
-    {detalle && <DetalleActo acto={detalle} repo={repo} cerrar={() => setDetalle(null)} ensayo={ensayo} />}
+    {detalle && <DetalleActo sesiones={detalle.sesiones} inicial={detalle.inicial} repo={repo} cerrar={() => setDetalle(null)} ensayo={ensayo} />}
   </section>;
 }
