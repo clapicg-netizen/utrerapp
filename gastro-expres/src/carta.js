@@ -41,6 +41,7 @@ export function importarCarta(json) {
   return {
     nombre: texto(carta.nombre), logo: imagen(carta.logo), portada: imagen(carta.portada),
     color: /^#[a-f\d]{6}$/i.test(carta.color) ? carta.color : '#244b39',
+    acento: /^#[a-f\d]{6}$/i.test(carta.acento) ? carta.acento : '',
     modalidad: modalidadCarta(carta),
     revision: Array.isArray(carta.revision) ? carta.revision.map(texto).filter(Boolean) : [],
     productos: revisadas.map((p,i) => ({

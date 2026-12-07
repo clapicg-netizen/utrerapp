@@ -39,3 +39,11 @@ aside{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#244b3
 .carta-consulta article p{font-size:.875rem}
 .carta-consulta article strong{font-size:.9rem}
 .lista article h3{font-size:1.12rem;margin:.35rem 0}
+
+.ficha-personalizada .identidad{background:var(--marca);color:white;padding:.8rem;border-bottom:3px solid var(--acento);border-radius:.6rem}
+.ficha-personalizada .identidad .monograma{background:var(--acento);color:#241611}
+.ficha-personalizada .carta-consulta h3{border-left-color:var(--acento)}
+.carta-consulta{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;align-items:start}
+.carta-consulta section{margin:0}
+.carta-consulta article{padding:.45rem .7rem;line-height:1.35}
+@media(min-width:48rem){.carta-consulta{grid-template-columns:repeat(2,minmax(0,1fr))}}

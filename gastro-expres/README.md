@@ -24,6 +24,7 @@ Aplicación independiente. Reutiliza la normalización, el importe y el cálculo
 {
   "nombre": "Nombre leído en la carta",
   "color": "#244b39",
+  "acento": "#d6b76d",
   "modalidad": "consulta",
   "revision": ["A1: el precio se ve borroso"],
   "productos": [
@@ -36,6 +37,12 @@ Aplicación independiente. Reutiliza la normalización, el importe y el cálculo
 4. En la aplicación, entrar con una cuenta de edición habilitada. Elegir **Nueva demostración**, importar el archivo JSON o pegarlo y pulsar **Revisar JSON**. Cotejar recuento y todas las filas con las fotos, revisar pendientes y pulsar **Guardar carta**. La demostración usa un enlace independiente que caduca a los siete días. Abrirlo y comprobar los importes, filtros y modo simulado. Imprimir la tarjeta o guardarla en PDF.
 5. Escanear el QR en un segundo móvil sin iniciar sesión. Registrar el tiempo al abrir esa carta y comprobar el nombre y un precio cotejado. Compartir la tarjeta solo con autorización.
 6. Para corregir, seleccionar la carta existente, cambiar el JSON, revisar y guardar. El QR sigue siendo el mismo. Para invalidarlo, pulsar **Desactivar enlace** o **Eliminar demostración**. Una nueva consulta al servidor deja de devolver la carta de inmediato y una vista que sigue abierta vuelve a comprobar su acceso como máximo en 30 segundos mientras está activa. Ningún mecanismo puede retirar capturas previas del visitante.
+
+### Alta directamente desde el chat
+
+Con fotos o PDF, extraer y cotejar nombre, categorías, productos, variantes y precios. Usar precio nulo en filas dudosas y anotar qué falta. Usar `color` y `acento` como hexadecimales y `logo` y `portada` solo cuando procedan de material autorizado.
+
+Con el conector Supabase y su herramienta `execute_sql` autorizados para el proyecto de pruebas `bkpusgqsatyymqbisjcv`, ejecutar `select id, vence from gastro_expres.crear_desde_chat(<JSON>::jsonb)`. Para SQL textual, delimitar el JSON con una etiqueta de dólar ausente del contenido. Verificar el resultado mediante `public.gastro_abrir_expres` en una nueva consulta con rol `anon`. Devolver `https://utrerapp-gastro-expres.pages.dev/?d=UUID` para la carta cuando la versión correspondiente esté en el alias, o el origen de la vista previa confirmada por Cloudflare. La tarjeta se obtiene añadiendo `&tarjeta=1`. Sin conector autorizado, la inserción queda bloqueada.
 
 ## Aceptación pendiente
 

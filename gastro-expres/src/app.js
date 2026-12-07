@@ -47,6 +47,10 @@ function pintarCarta(carta) {
   const fichaComercial = nodo('section', undefined, app);
   fichaComercial.className = 'ficha-comercial';
   fichaComercial.style.setProperty('--marca', carta.color);
+  if (/^#[a-f\d]{6}$/i.test(carta.acento)) {
+    fichaComercial.classList.add('ficha-personalizada');
+    fichaComercial.style.setProperty('--acento', carta.acento);
+  }
   nodo('p', 'UtrerApp · Guía comercial', fichaComercial).className = 'guia-marca';
   const cabecera = nodo('header', undefined, fichaComercial);
   cabecera.style.borderColor = carta.color;
@@ -57,7 +61,7 @@ function pintarCarta(carta) {
   const datos = nodo('div', undefined, identidad);
   nodo('h1', carta.nombre, datos);
   nodo('p', conPedidos ? 'Demostración · Pedidos simulados' : 'Vista previa de la ficha comercial', datos);
-  if (carta.portada) foto(carta.portada, '', cabecera).className = 'portada';
+  if (carta.portada) foto(carta.portada, 'Fotografía del establecimiento', cabecera).className = 'portada';
   nodo('h2', 'Carta digital', fichaComercial);
   const filtros = nodo('section', undefined, fichaComercial);
   filtros.className = 'filtros-carta';
