@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
-import { calcularPedido, centimos, euros } from '../../frontend/src/pedidos/modelo.js';
+import { calcularPedido, centimos, euros, mensajePedido } from '../../frontend/src/pedidos/modelo.js';
 import { importarCarta, modalidadCarta } from './carta.js';
 import './estilos.css';
 
@@ -75,14 +75,97 @@ function pintarCarta(carta) {
   for (const cat of new Set(carta.productos.map(p => p.categoria))) nodo('option', cat, categoria).value = cat;
   const lista = nodo('section', undefined, fichaComercial);
   lista.className = conPedidos ? 'lista' : 'carta-consulta';
-  const pie = conPedidos ? nodo('aside', undefined, app) : null;
-  pie?.setAttribute('aria-live', 'polite');
   const cantidades = Object.create(null);
-  const productos = carta.productos.map(p => ({ id: p.id, precio: p.precio, disponible: p.disponible }));
+  const productos = carta.productos.map(p => ({ ...p, nombre_producto: p.nombre }));
+  const pie = conPedidos ? nodo('aside', undefined, app) : null;
+  const resumen = conPedidos ? nodo('dialog', undefined, app) : null;
+  let modalidad = 'recogida';
+  let revisarCarrito;
+
+  function ajustarCantidad(id, delta) {
+    cantidades[id] = Math.max(0, Math.min(99, (cantidades[id] || 0) + delta));
+  }
+
+  function calcularCarrito() {
+    return calcularPedido({ productos }, cantidades, modalidad);
+  }
+
   function actualizarCarrito() {
-    const pedido = calcularPedido({ productos }, cantidades, 'recogida');
+    const pedido = calcularCarrito();
     const unidades = pedido.lineas.reduce((n, p) => n + p.cantidad, 0);
-    pie.textContent = 'Carrito simulado · ' + unidades + ' · ' + euros(pedido.total);
+    revisarCarrito.textContent = 'Ver carrito simulado · ' + unidades + ' · ' + euros(pedido.total);
+  }
+
+  function pintarResumen(accionActiva) {
+    const pedido = calcularCarrito();
+    resumen.replaceChildren();
+    const cabecera = nodo('div', undefined, resumen);
+    cabecera.className = 'resumen-cabecera';
+    nodo('h2', 'Resumen del pedido', cabecera).id = 'titulo-resumen';
+    boton('Cerrar', cabecera, () => resumen.close());
+    const lineas = nodo('ul', undefined, resumen);
+    lineas.className = 'resumen-lineas';
+    for (const linea of pedido.lineas) {
+      const fila = nodo('li', undefined, lineas);
+      nodo('strong', linea.nombre_producto, fila);
+      nodo('span', ' · ' + euros(linea.importe), fila);
+      const controles = nodo('div', undefined, fila);
+      for (const [titulo, delta, etiqueta] of [['−', -1, 'Restar una unidad de '], ['+', 1, 'Añadir una unidad de '], ['Eliminar', -99, 'Eliminar ']]) {
+        const clave = linea.id + ':' + delta;
+        const control = boton(titulo, controles, () => {
+          ajustarCantidad(linea.id, delta);
+          actualizarCarrito();
+          pintarResumen(clave);
+        });
+        control.dataset.accion = clave;
+        control.setAttribute('aria-label', etiqueta + linea.nombre_producto);
+        if (delta === -1) nodo('output', String(linea.cantidad), controles);
+      }
+    }
+    if (!pedido.lineas.length) nodo('p', 'El carrito está vacío.', resumen);
+    const etiqueta = nodo('label', 'Modalidad de entrega ', resumen);
+    const entrega = nodo('select', undefined, etiqueta);
+    entrega.dataset.accion = 'entrega';
+    nodo('option', 'Recogida en el establecimiento', entrega).value = 'recogida';
+    nodo('option', 'Domicilio', entrega).value = 'domicilio';
+    entrega.value = modalidad;
+    entrega.onchange = () => {
+      modalidad = entrega.value;
+      actualizarCarrito();
+      pintarResumen('entrega');
+    };
+    nodo('p', 'Total simulado · ' + euros(pedido.total), resumen).className = 'resumen-total';
+    if (pedido.lineas.length) {
+      nodo('h3', 'Vista previa de WhatsApp', resumen);
+      const mensaje = mensajePedido(carta, pedido, modalidad, 'Cliente de demostración', 'Dirección de demostración', '');
+      nodo('pre', 'DEMO · PEDIDO SIMULADO\n\n' + mensaje, resumen);
+      boton('Simular envío del pedido', resumen, () => {
+        for (const id of Object.keys(cantidades)) delete cantidades[id];
+        actualizarCarrito();
+        resumen.replaceChildren();
+        nodo('h2', 'Pedido simulado confirmado', resumen).id = 'titulo-resumen';
+        nodo('p', 'Total simulado · ' + euros(pedido.total), resumen).setAttribute('role', 'status');
+        boton('Volver a la carta', resumen, () => resumen.close()).focus();
+      });
+    }
+    if (accionActiva) {
+      const recuperar = [...resumen.querySelectorAll('[data-accion]')].find(elemento => elemento.dataset.accion === accionActiva);
+      (recuperar || entrega).focus();
+    }
+  }
+
+  if (pie) {
+    resumen.className = 'resumen-pedido';
+    resumen.setAttribute('aria-labelledby', 'titulo-resumen');
+    resumen.addEventListener('close', () => {
+      render();
+      revisarCarrito.focus();
+    });
+    revisarCarrito = boton('', pie, () => {
+      pintarResumen();
+      resumen.showModal();
+    });
+    revisarCarrito.setAttribute('aria-haspopup', 'dialog');
   }
   const normal = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function render() {
@@ -116,7 +199,7 @@ function pintarCarta(carta) {
         const cantidad = nodo('output', String(cantidades[p.id] || 0), controles);
         boton('+', controles, () => cambiar(1)).setAttribute('aria-label', 'Añadir ' + p.nombre);
         function cambiar(delta) {
-          cantidades[p.id] = Math.max(0, Math.min(99, (cantidades[p.id] || 0) + delta));
+          ajustarCantidad(p.id, delta);
           cantidad.textContent = cantidades[p.id];
           actualizarCarrito();
         }

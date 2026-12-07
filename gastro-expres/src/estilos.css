@@ -47,3 +47,15 @@ aside{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#244b3
 .carta-consulta section{margin:0}
 .carta-consulta article{padding:.45rem .7rem;line-height:1.35}
 @media(min-width:48rem){.carta-consulta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+aside:has(button){padding:.25rem .6rem max(.25rem,env(safe-area-inset-bottom))}
+aside button{width:min(100% - .7rem,40rem);border-color:#c1d6c8}
+.resumen-pedido{width:min(calc(100% - 1.25rem),36rem);max-height:85vh;max-height:85dvh;border:1px solid #d5ded8;border-radius:1rem;padding:1rem;color:#1f2923}
+.resumen-pedido::backdrop{background:#17271eb0}
+.resumen-cabecera{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.resumen-cabecera h2{margin:.2rem 0}
+.resumen-lineas{list-style:none;padding:0}
+.resumen-lineas li{border-bottom:1px solid #eceae4;padding:.4rem 0;overflow-wrap:anywhere}
+.resumen-lineas output{padding:.2rem}
+.resumen-total{font-weight:700}
+.resumen-pedido pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f1;padding:.7rem;border-radius:.45rem;font:inherit}
