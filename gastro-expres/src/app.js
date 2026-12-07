@@ -5,7 +5,9 @@ import { importarCarta } from './carta.js';
 import './estilos.css';
 
 const app = document.querySelector('#app');
-const token = new URLSearchParams(location.search).get('d');
+const parametros = new URLSearchParams(location.search);
+const token = parametros.get('d');
+const mostrarTarjeta = parametros.get('tarjeta') === '1';
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const tabla = 'gastro_demos_expres';
 const url = import.meta.env.VITE_GASTRO_SUPABASE_URL;
@@ -116,14 +118,28 @@ async function abrir() {
   const serializada = JSON.stringify(data.carta);
   if (serializada !== cartaVisible) {
     cartaVisible = serializada;
-    pintarCarta(data.carta);
+    if (mostrarTarjeta) {
+      app.replaceChildren();
+      const ficha = nodo('section', undefined, app);
+      ficha.className = 'tarjeta';
+      ficha.style.borderTop = '6px solid ' + data.carta.color;
+      try {
+        await tarjeta(data.carta, enlace(token), ficha);
+      } catch {
+        if (version !== versionVista) return;
+        cartaVisible = '';
+        ficha.textContent = 'No se pudo generar el QR.';
+        boton('Reintentar', ficha, abrir);
+      }
+    } else pintarCarta(data.carta);
   }
+  if (version !== versionVista) return;
   espera = setTimeout(abrir, Math.max(250, Math.min(30000, Date.parse(data.vence) - Date.now())));
 }
 async function tarjeta(carta, destino, padre) {
   padre.replaceChildren();
-  nodo('img', undefined, padre).src = await QRCode.toDataURL(destino, { width: 280, margin: 4 });
-  padre.firstChild.alt = 'QR de la carta de demostración';
+  const qr = await QRCode.toDataURL(destino, { width: 280, margin: 4 });
+  foto(qr, 'QR de la carta de demostración', padre);
   if (carta.logo) foto(carta.logo, '', padre).className = 'logo';
   else nodo('span', carta.nombre.slice(0, 2).toLocaleUpperCase('es'), padre).className = 'monograma';
   nodo('h2', carta.nombre, padre);
