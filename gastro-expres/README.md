@@ -2,6 +2,12 @@
 
 Aplicación independiente. Reutiliza la normalización, el importe y el cálculo del carrito de `frontend/src/pedidos/modelo.js`. Los datos viven en una tabla exclusiva. La pantalla del visitante solo consulta una carta por UUID y no contiene WhatsApp, pagos, ni campos para recoger datos del cliente.
 
+## Modalidades
+
+- `"modalidad": "consulta"` es la opción predeterminada. La vista previa muestra una ficha comercial y su carta, con búsqueda y categorías, sin controles de pedido.
+- `"modalidad": "pedidos"` se usa únicamente cuando JuanRa la solicita. En el piloto habilita el carrito simulado y conserva el flujo de demostración. El módulo Gastro de UtrerApp conserva sus funciones.
+- Para conservar las cartas anteriores, `"carrito": true` sin un campo `modalidad` sigue interpretándose como un pedido simulado. Una modalidad explícita siempre tiene prioridad.
+
 ## Preparación única en pruebas
 
 1. Comprobar el plan del alojamiento antes de usarlo en visitas comerciales. Usar un despliegue aislado de la web municipal que permita acceso anónimo. Desde un checkout completo, ejecutar `npm install` y `npm run build` en `gastro-expres` con Node 22 o posterior. Publicar únicamente `gastro-expres/dist`. Para desarrollo, `npm run dev`. 
@@ -11,14 +17,14 @@ Aplicación independiente. Reutiliza la normalización, el importe y el cálculo
 
 ## Procedimiento para Pilarita
 
-1. Iniciar el cronómetro al recibir fotos legibles. Revisar si hay caras, datos privados o material no autorizado antes de incorporar imágenes a la demostración. Conservar la fuente de cada producto para comparar, sin subir fotos de referencia innecesarias.
+1. Iniciar el cronómetro al recibir fotos legibles o un PDF. Revisar si hay caras, datos privados o material no autorizado antes de incorporar imágenes a la demostración. Conservar la fuente de cada producto para comparar, sin subir fotos de referencia innecesarias.
 2. Transcribir categorías, productos, referencias, ingredientes explícitos y precio por variante. Si una variante cuesta distinto, usar una fila y una referencia por variante. Si falta un precio usar `null` y describir la duda en `revision`. Omitir nombres dudosos hasta aclararlos. No inferir ingredientes ni alérgenos. Ejemplo de formato únicamente, con una fila por verificar:
 
 ```json
 {
   "nombre": "Nombre leído en la carta",
   "color": "#244b39",
-  "carrito": true,
+  "modalidad": "consulta",
   "revision": ["A1: el precio se ve borroso"],
   "productos": [
     { "id": "A1", "categoria": "Categoría impresa", "nombre": "Nombre impreso", "ingredientes": "", "precio": null }

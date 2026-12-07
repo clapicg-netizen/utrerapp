@@ -12,11 +12,19 @@ function imagen(valor) {
   return url;
 }
 
+export function modalidadCarta(carta) {
+  if (carta.modalidad === undefined) return carta.carrito === true ? 'pedidos' : 'consulta';
+  return carta.modalidad === 'pedidos' ? 'pedidos' : 'consulta';
+}
+
 export function importarCarta(json) {
   if (new TextEncoder().encode(json).length > 1800000) throw new Error('Reduce las fotos o el tamaño del JSON.');
   const carta = JSON.parse(json);
   if (!texto(carta?.nombre) || !Array.isArray(carta.productos) || !carta.productos.length || carta.productos.length > 500) {
     throw new Error('Incluye el nombre del negocio y entre 1 y 500 productos.');
+  }
+  if (carta.modalidad !== undefined && !['consulta', 'pedidos'].includes(carta.modalidad)) {
+    throw new Error('Selecciona la modalidad consulta o pedidos.');
   }
   const filas = carta.productos.map((p, i) => {
     if (!p || !texto(p.nombre) || !texto(p.categoria)) throw new Error('Faltan nombre o categoría en la fila ' + (i + 1));
@@ -33,7 +41,7 @@ export function importarCarta(json) {
   return {
     nombre: texto(carta.nombre), logo: imagen(carta.logo), portada: imagen(carta.portada),
     color: /^#[a-f\d]{6}$/i.test(carta.color) ? carta.color : '#244b39',
-    carrito: carta.carrito === true,
+    modalidad: modalidadCarta(carta),
     revision: Array.isArray(carta.revision) ? carta.revision.map(texto).filter(Boolean) : [],
     productos: revisadas.map((p,i) => ({
       id: p.id, nombre: p.nombre_producto, categoria: p.categoria,

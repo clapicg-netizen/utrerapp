@@ -17,3 +17,25 @@ aside{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#244b3
 .tarjeta:not(:empty){max-width:26rem;margin-top:1rem;text-align:center}
 .tarjeta img:first-child{display:block;margin:auto}
 @media print{body{background:white}main>*:not(.tarjeta),.tarjeta button,.tarjeta a{display:none}.tarjeta{margin:auto!important}}
+
+.ficha-comercial{max-width:46rem;margin:auto}
+.guia-marca{font-size:.875rem;font-weight:650;margin:0 0 .6rem}
+.identidad{display:flex;align-items:center;gap:.85rem}
+.identidad .logo,.identidad .monograma{flex:none}
+.identidad h1,.identidad p{margin:0;overflow-wrap:anywhere}
+.identidad h1{font-size:clamp(1.3rem,5vw,2rem);line-height:1.2}
+.identidad p{font-size:.85rem;margin-top:.2rem}
+.ficha-comercial .portada{display:block;margin-top:.8rem}
+.ficha-comercial>h2{font-size:1.25rem;margin:1rem 0 .4rem}
+.filtros-carta{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.filtros-carta>*{margin:0}
+.filtros-carta input{flex:1 1 12rem;min-width:0}
+.carta-consulta section{background:white;border-radius:.8rem;margin-bottom:.65rem;overflow:hidden}
+.carta-consulta h3{margin:0;padding:.55rem .8rem;border-left:4px solid var(--marca);font-size:1rem;background:#faf9f6;overflow-wrap:anywhere}
+.carta-consulta article{display:flex;align-items:flex-start;gap:.65rem;padding:.65rem .8rem;border-radius:0;border-top:1px solid #eceae4}
+.carta-consulta article img{width:3.6rem;height:3.6rem;flex:none}
+.carta-consulta article div{min-width:0;overflow-wrap:anywhere}
+.carta-consulta article h4,.carta-consulta article p{margin:0}
+.carta-consulta article p{font-size:.875rem}
+.carta-consulta article strong{font-size:.9rem}
+.lista article h3{font-size:1.12rem;margin:.35rem 0}

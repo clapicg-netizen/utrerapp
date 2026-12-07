@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
 import { calcularPedido, centimos, euros } from '../../frontend/src/pedidos/modelo.js';
-import { importarCarta } from './carta.js';
+import { importarCarta, modalidadCarta } from './carta.js';
 import './estilos.css';
 
 const app = document.querySelector('#app');
@@ -43,14 +43,24 @@ function enlace(id) {
 }
 function pintarCarta(carta) {
   app.replaceChildren();
-  const cabecera = nodo('header', undefined, app);
+  const conPedidos = modalidadCarta(carta) === 'pedidos';
+  const fichaComercial = nodo('section', undefined, app);
+  fichaComercial.className = 'ficha-comercial';
+  fichaComercial.style.setProperty('--marca', carta.color);
+  nodo('p', 'UtrerApp · Guía comercial', fichaComercial).className = 'guia-marca';
+  const cabecera = nodo('header', undefined, fichaComercial);
   cabecera.style.borderColor = carta.color;
-  if (carta.logo) foto(carta.logo, '', cabecera).className = 'logo';
-  else nodo('span', carta.nombre.slice(0, 2).toLocaleUpperCase('es'), cabecera).className = 'monograma';
-  nodo('h1', carta.nombre, cabecera);
-  nodo('p', 'Demostración provisional · Sin envío de pedidos', cabecera);
+  const identidad = nodo('div', undefined, cabecera);
+  identidad.className = 'identidad';
+  if (carta.logo) foto(carta.logo, '', identidad).className = 'logo';
+  else nodo('span', carta.nombre.slice(0, 2).toLocaleUpperCase('es'), identidad).className = 'monograma';
+  const datos = nodo('div', undefined, identidad);
+  nodo('h1', carta.nombre, datos);
+  nodo('p', conPedidos ? 'Demostración · Pedidos simulados' : 'Vista previa de la ficha comercial', datos);
   if (carta.portada) foto(carta.portada, '', cabecera).className = 'portada';
-  const filtros = nodo('section', undefined, app);
+  nodo('h2', 'Carta digital', fichaComercial);
+  const filtros = nodo('section', undefined, fichaComercial);
+  filtros.className = 'filtros-carta';
   const buscar = nodo('input', undefined, filtros);
   buscar.type = 'search';
   buscar.placeholder = 'Nombre, ingrediente o referencia';
@@ -59,9 +69,9 @@ function pintarCarta(carta) {
   categoria.setAttribute('aria-label', 'Categoría');
   nodo('option', 'Todas las categorías', categoria).value = '';
   for (const cat of new Set(carta.productos.map(p => p.categoria))) nodo('option', cat, categoria).value = cat;
-  const lista = nodo('section', undefined, app);
-  lista.className = 'lista';
-  const pie = carta.carrito ? nodo('aside', undefined, app) : null;
+  const lista = nodo('section', undefined, fichaComercial);
+  lista.className = conPedidos ? 'lista' : 'carta-consulta';
+  const pie = conPedidos ? nodo('aside', undefined, app) : null;
   pie?.setAttribute('aria-live', 'polite');
   const cantidades = Object.create(null);
   const productos = carta.productos.map(p => ({ id: p.id, precio: p.precio, disponible: p.disponible }));
@@ -74,17 +84,28 @@ function pintarCarta(carta) {
   function render() {
     lista.replaceChildren();
     const consulta = normal(buscar.value.trim());
+    const grupos = new Map();
     for (const p of carta.productos) {
       if ((categoria.value && categoria.value !== p.categoria) ||
           !normal([p.id, p.nombre, p.ingredientes].join(' ')).includes(consulta)) continue;
-      const ficha = nodo('article', undefined, lista);
+      let grupo = lista;
+      if (!conPedidos) {
+        if (!grupos.has(p.categoria)) {
+          const seccion = nodo('section', undefined, lista);
+          nodo('h3', p.categoria, seccion);
+          grupos.set(p.categoria, seccion);
+        }
+        grupo = grupos.get(p.categoria);
+      }
+      const ficha = nodo('article', undefined, grupo);
       if (p.foto) foto(p.foto, '', ficha).loading = 'lazy';
-      nodo('small', p.categoria + ' · ' + p.id, ficha);
-      nodo('h2', p.nombre, ficha);
-      if (p.ingredientes) nodo('p', p.ingredientes, ficha);
-      nodo('strong', p.precio === null ? 'Precio pendiente de confirmar' : euros(centimos(p.precio)), ficha);
-      if (!p.disponible && p.precio !== null) nodo('p', 'No disponible', ficha);
-      if (carta.carrito && p.disponible) {
+      const detalle = conPedidos ? ficha : nodo('div', undefined, ficha);
+      if (conPedidos) nodo('small', p.categoria + ' · ' + p.id, detalle);
+      nodo(conPedidos ? 'h3' : 'h4', p.nombre, detalle);
+      if (p.ingredientes) nodo('p', p.ingredientes, detalle);
+      nodo('strong', p.precio === null ? 'Precio pendiente de confirmar' : euros(centimos(p.precio)), detalle);
+      if (!p.disponible && p.precio !== null) nodo('p', 'No disponible', detalle);
+      if (conPedidos && p.disponible) {
         const controles = nodo('div', undefined, ficha);
         const restar = boton('−', controles, () => cambiar(-1));
         restar.setAttribute('aria-label', 'Quitar ' + p.nombre);
@@ -235,7 +256,7 @@ async function gestion() {
   boton('Revisar JSON', acciones, () => operar(async () => {
     const carta = importarCarta(json.value);
     const pendientes = carta.productos.filter(p => p.precio === null).length;
-    aviso.textContent = carta.productos.length + ' productos · ' + pendientes + ' precios pendientes. ' + carta.revision.join(' · ');
+    aviso.textContent = (modalidadCarta(carta) === 'pedidos' ? 'Pedidos simulados · ' : 'Consulta · ') + carta.productos.length + ' productos · ' + pendientes + ' precios pendientes. ' + carta.revision.join(' · ');
   }));
   boton('Guardar carta', acciones, () => operar(async () => {
     const carta = importarCarta(json.value);
