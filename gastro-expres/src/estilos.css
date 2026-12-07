@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4ed;color:#1f2923;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:65rem;margin:auto;padding:1rem 1rem 5rem}
+header,article,.tarjeta{background:white;border-radius:1rem;padding:1.1rem}
+header{border-top:6px solid #244b39}
+.logo,.monograma{width:4rem;height:4rem;object-fit:contain;display:inline-grid;place-items:center}
+.monograma{background:#244b39;color:white;border-radius:.75rem;font-weight:bold}
+img{max-width:100%}
+.portada{width:100%;max-height:18rem;object-fit:cover;border-radius:.75rem}
+input,button,select,textarea{font:inherit;padding:.55rem;margin:.35rem;border-radius:.45rem;border:1px solid #617164;max-width:100%}
+button{cursor:pointer;background:#244b39;color:white}
+textarea{display:block;width:calc(100% - .7rem)}
+.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.8rem}
+article img{width:100%;height:9rem;object-fit:cover;border-radius:.6rem}
+article h2{font-size:1.12rem;margin:.35rem 0}
+aside{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#244b39;color:white;padding:.7rem}
+.tarjeta:not(:empty){max-width:26rem;margin-top:1rem;text-align:center}
+.tarjeta img:first-child{display:block;margin:auto}
+@media print{body{background:white}main>*:not(.tarjeta),.tarjeta button,.tarjeta a{display:none}.tarjeta{margin:auto!important}}
