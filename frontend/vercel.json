@@ -32,5 +32,6 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "node qa-gasolineras.cjs && npm run build"
 }
