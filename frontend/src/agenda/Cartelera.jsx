@@ -6,6 +6,19 @@ import './Cartelera.css';
 import { actoVigente, momentoUtrera } from './fechas.mjs';
 import { estados, fechaVisible, ordenarActos, precioVisible } from './modelo.mjs';
 
+const mapaPapaNoel = '/papa-noel-2026/';
+
+function esCabalgataPapaNoel(acto) {
+  return acto.campana === 'navidad-2026' && acto.fecha === '2026-12-20' &&
+    acto.titulo?.trim() === 'Cabalgata de Papá Noel';
+}
+
+function ajustarSalidaPapaNoel(acto) {
+  // La hora del anuncio específico sustituye a la del programa general en esta ficha.
+  if (!esCabalgataPapaNoel(acto) || !['17:30', '17:30:00'].includes(acto.hora)) return acto;
+  return { ...acto, hora: '17:00:00' };
+}
+
 function urlSegura(valor) {
   try {
     const url = new URL(valor);
@@ -42,6 +55,10 @@ export function ActoNavideno({ acto, repo, imagenes = {}, ensayo = false, amplia
     <p>{fechaVisible(acto.fecha)}{acto.hora && ' · ' + acto.hora.slice(0, 5)}</p>
     {acto.horario && <p>{acto.horario}</p>}
     {acto.lugar && <p>{acto.lugar}</p>}
+    {!ensayo && esCabalgataPapaNoel(acto) && acto.estado !== 'cancelado' && acto.estado !== 'aplazado' &&
+      <div><a className="agenda-ruta" href={mapaPapaNoel}>
+        <MapPin size={20} aria-hidden="true" />Ver recorrido de la cabalgata
+      </a></div>}
     <ComoLlegar acto={acto} />
     {acto.organizador && <p>Organiza {acto.organizador}</p>}
     {acto.precio && <p>{precioVisible(acto.precio)}</p>}
@@ -174,7 +191,7 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
     setError('');
     const id = campanaInicial?.id ?? null;
     Promise.all([repo.cargar(id), tema && id ? repo.cargar(null) : null]).then(([seleccion, independientes]) => {
-      const resultado = { ...seleccion, actos: [...seleccion.actos, ...(independientes?.actos || [])] };
+      const resultado = { ...seleccion, actos: [...seleccion.actos, ...(independientes?.actos || [])].map(acto => ensayo ? acto : ajustarSalidaPapaNoel(acto)) };
       if (!vigente) return;
       setDatos(resultado);
       if (resultado.programa?.ruta) repo.enlace(resultado.programa.ruta).then(url => {
