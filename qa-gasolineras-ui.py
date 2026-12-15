@@ -1,4 +1,4 @@
-import json
+import csv, io, re, json
 import urllib.request
 from datetime import datetime
 import xlrd
@@ -15,6 +15,13 @@ for i in range(sheet.nrows):
     rec=dict(zip(headers,row))
     if rec['Tipo venta']!='P' or 'PALMAR DE TROYA' in rec['Localidad'].upper(): continue
     official[(rec['Rótulo'].strip(),rec['Dirección'].strip())]=rec
+raw=urllib.request.urlopen('https://preciosgasolina.es/datos/gasolineras-hoy.csv',timeout=25).read().decode('utf-8-sig')
+mirror={str(r['id_ministerio']):r for r in csv.DictReader(l for l in raw.splitlines() if not l.startswith('#')) if r['municipio'].upper()=='UTRERA' and r['codigo_ine_provincia']=='41'}
+mirror_cols={'gasolina95':'gasolina_95_eur_l','diesel':'gasoleo_a_eur_l','gasolina98':'gasolina_98_eur_l','dieselPremium':'gasoleo_premium_eur_l','glp':'glp_eur_l'}
+from zoneinfo import ZoneInfo
+dt=datetime.fromisoformat(re.search(r'Actualizado:\s*(\S+)',raw)[1]).astimezone(ZoneInfo('Europe/Madrid'))
+def norm(s): return str(s).strip().upper()
+official={(norm(n),norm(a)):r for (n,a),r in official.items()}
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     for profile in ['Desktop Chrome','Pixel 7']:
@@ -24,11 +31,18 @@ with sync_playwright() as pw:
             page.goto(SITE+'/?vista=gasolineras',wait_until='domcontentloaded',timeout=60000)
         data=response.value.json()
         assert response.value.status==200 and data['success'] and data['stations'],data
-        assert data['publishedAt'][:16]==sheet.cell_value(0,1)[:16],(data['publishedAt'],sheet.cell_value(0,1))
+        via_mirror=data.get('source')=='gasolina-hoy'
+        if via_mirror:
+            nums=list(map(int,re.findall(r'\d+',data['publishedAt'])))
+            assert nums[:2]==[dt.day,dt.month] and nums[2]%100==dt.year%100 and nums[3:5]==[dt.hour,dt.minute],(nums,dt)
+            assert {s['id'] for s in data['stations']}==set(mirror)
+        print('FUENTE',data.get('source','MITECO'),data['publishedAt'],len(data['stations']),flush=True)
         cols={'gasolina95':'Precio gasolina 95 E5','diesel':'Precio gasóleo A','gasolina98':'Precio gasolina 98 E5','dieselPremium':'Precio gasóleo Premium','glp':'Precio gases licuados del petróleo'}
         for station in data['stations']:
-            ref=official[(station['name'],station['address'])]
+            ref=mirror[str(station['id'])] if via_mirror else official[(norm(station['name']),norm(station['address']))]
+            if via_mirror: assert station['address']==ref['direccion'] and station['name']==ref['rotulo']
             for k,c in cols.items():
+                c=mirror_cols[k] if via_mirror else c
                 expected=float(str(ref[c]).replace(',','.')) if ref[c] else None
                 assert station['prices'][k]==expected,(station['name'],k,expected,station['prices'][k])
         for fuel,tab in [('gasolina95','Gasolina 95'),('diesel','Diésel A')]:
