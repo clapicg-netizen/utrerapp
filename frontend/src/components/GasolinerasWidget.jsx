@@ -100,8 +100,9 @@ export default function GasolinerasWidget() {
           : error ? <p>No se han podido consultar los precios. Pulsa el botón de actualizar para reintentar.</p>
           : !count ? <p>Sin precios publicados para {label} en Utrera.</p>
           : <><p>{count === 1 ? '1 estación' : count + ' estaciones'} · De menor a mayor precio</p>
-            {data.publishedAt && <small>Fecha de la consulta oficial: {data.publishedAt}</small>}</>}
+            {data.publishedAt && <small>Fecha de los datos: {data.publishedAt}</small>}</>}
       </div>
+      {data?.source === 'gasolina-hoy' && <p><small>Fuente: <a href="https://preciosgasolina.es/datos/" target="_blank" rel="noreferrer">Gasolina hoy</a>, con datos del <a href="https://geoportalgasolineras.es/geoportal-instalaciones/Inicio" target="_blank" rel="noreferrer">MITECO</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Selección de estaciones de Utrera.</small></p>}
       {count > 0 && (
         <>
           <div className="fuel-best">
