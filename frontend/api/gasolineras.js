@@ -2,8 +2,8 @@
 const MUNICIPALITY = '6152';
 // Mantener el presupuesto total por debajo de los 19 s del comparador.
 const HOSTS = [
-  { host: 'energia.serviciosmin.gob.es', timeoutMs: 14000 },
-  { host: 'sedeaplicaciones.minetur.gob.es', timeoutMs: 3000 },
+  { host: 'energia.serviciosmin.gob.es', timeoutMs: 4500 },
+  { host: 'sedeaplicaciones.minetur.gob.es', timeoutMs: 2000 },
 ];
 const PATH = '/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipio/';
 const PRICE_FIELDS = {
@@ -44,6 +44,57 @@ function normalizeStation(raw) {
   };
 }
 
+// CSV de venta pública publicado bajo CC BY 4.0 a partir de los datos del MITECO.
+const OPEN_DATA = 'https://preciosgasolina.es/datos/gasolineras-hoy.csv';
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') { field += '"'; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && ch === ',') { row.push(field); field = ''; }
+    else if (!quoted && ch === '\n') {
+      row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = '';
+    } else field += ch;
+  }
+  if (quoted) throw new Error('CSV incompleto');
+  if (row.length || field) { row.push(field.replace(/\r$/, '')); rows.push(row); }
+  return rows;
+}
+
+async function loadOpenData() {
+  const response = await fetch(OPEN_DATA, {signal: AbortSignal.timeout(7000)});
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const text = (await response.text()).replace(/^\uFEFF/, '');
+  const header = text.match(/^#[^\n]*\n(?:#[^\n]*\n)*/)?.[0] || '';
+  const published = header.match(/Actualizado:\s*(\d{4}-\d{2}-\d{2}T[^\s]+)/i)?.[1];
+  const stamp = Date.parse(published || '');
+  if (!Number.isFinite(stamp) || Date.now()-stamp > 86400000 || stamp > Date.now()+600000)
+    throw new Error('Fecha del respaldo fuera de vigencia');
+  const [columns, ...rows] = parseCsv(text.slice(header.length));
+  const fields = {gasolina95:'gasolina_95_eur_l',diesel:'gasoleo_a_eur_l',gasolina98:'gasolina_98_eur_l',dieselPremium:'gasoleo_premium_eur_l',glp:'glp_eur_l'};
+  const index = Object.fromEntries(columns.map((key,i)=>[key,i]));
+  for (const key of ['municipio','codigo_ine_provincia','id_ministerio','rotulo','direccion',...Object.values(fields)]) {
+    if (!(key in index)) throw new Error('CSV sin columna ' + key);
+  }
+  const stations = [];
+  for (const row of rows) {
+    const value = key => (row[index[key]] || '').trim();
+    if (value('codigo_ine_provincia') !== '41' || value('municipio').toUpperCase() !== 'UTRERA' || !value('id_ministerio')) continue;
+    const prices = Object.fromEntries(Object.entries(fields).map(([key,column])=>{
+      const n = readNumber(value(column)); return [key,n > 0 ? n : null];
+    }));
+    if (!Object.values(prices).some(n=>n !== null)) continue;
+    stations.push({id:value('id_ministerio'),name:value('rotulo'),address:value('direccion'),locality:value('municipio'),
+      lat:readNumber(value('latitud')),lon:readNumber(value('longitud')),hours:value('abierta_24h').toLowerCase()==='si'?'24 h':'',prices});
+  }
+  if (!stations.length) throw new Error('Respaldo sin estaciones');
+  return {success:true,source:'gasolina-hoy',publishedAt:new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'}).format(stamp),stations};
+}
+
 async function loadPrices() {
   for (const { host, timeoutMs } of HOSTS) {
     try {
@@ -56,16 +107,21 @@ async function loadPrices() {
       if (data.ResultadoConsulta !== 'OK' || !Array.isArray(data.ListaEESSPrecio)) {
         throw new Error('Respuesta no válida');
       }
+      const stations = data.ListaEESSPrecio.map(normalizeStation).filter(Boolean);
+      if (!stations.length) throw new Error('Respuesta sin estaciones públicas');
       return {
         success: true,
         publishedAt: data.Fecha || null,
-        stations: data.ListaEESSPrecio.map(normalizeStation).filter(Boolean),
+        stations,
       };
     } catch (error) {
       console.warn('Geoportal MITECO', host, error.message);
     }
   }
-  return null;
+  try { return await loadOpenData(); } catch (error) {
+    console.warn('Respaldo de carburantes', error.message);
+    return null;
+  }
 }
 
 module.exports = async function handler(req, res) {
