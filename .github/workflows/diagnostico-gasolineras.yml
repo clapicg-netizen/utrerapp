@@ -1,0 +1,30 @@
+name: Diagnostico Gasolineras
+on:
+  push:
+    branches: [qa/gasolineras-20261215]
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install xlrd==2.0.1
+      - name: Inspeccionar fuentes y formatos
+        shell: python
+        run: |
+          import requests,xlrd,concurrent.futures
+          urls=['https://geoportalgasolineras.es/resources/files/preciosEESS_es.xls','https://geoportalgasolineras.es/geoportal/resources/files/preciosEESS_es.xls','https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipio/6152','https://preciosgasolina.es/datos/gasolineras-hoy.csv']
+          def check(u):
+              try:
+                  r=requests.get(u,timeout=22)
+                  print(u,r.status_code,len(r.content),repr(r.content[:220]),flush=True)
+                  if r.content.startswith(bytes.fromhex('d0cf11e0')):
+                      s=xlrd.open_workbook(file_contents=r.content).sheet_by_index(0)
+                      for i in range(5): print('ROW',s.row_values(i)[:40])
+                      for row in s.get_rows():
+                          if 'UTRERA' in [str(c.value).upper() for c in row]: print('UTRERA', [c.value for c in row][:40]); break
+              except Exception as e: print(u,str(e))
+          list(concurrent.futures.ThreadPoolExecutor(4).map(check,urls))
+      - run: git ls-files | grep -Ei 'gasolin|carburant|fuel'
