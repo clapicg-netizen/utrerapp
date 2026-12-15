@@ -1,4 +1,5 @@
 import AccesoNavidad from '../agenda/AccesoNavidad';
+import AccesoPapaNoel from '../agenda/AccesoPapaNoel';
 import { motorEnabled, motorUrl } from '../motor/Motor';
 import ConsoHomeCard from '../conso/ConsoHomeCard';
 import { MarketBanner } from '../market/MarketEntry';
@@ -90,6 +91,7 @@ export default function DesktopHome({ onNavigate }) {
         <main className="desktop-home-shell desktop-home-body">
           {consoRedesign && <ConsoHomeCard searchExpanded onOpen={() => open('conso')} onSearch={value => open('market', value)} />}
       <AccesoNavidad abrir={() => open('navidad')} />
+      <AccesoPapaNoel />
           {marketEnabled && <MarketBanner />}
           <section className="desktop-home-section" aria-labelledby="desktop-home-featured">
             <h2 id="desktop-home-featured">Accesos directos</h2>
