@@ -199,7 +199,7 @@ export default function CarteleraAgenda({ repo, campanaInicial = null, tema = fa
       }).catch(() => { if (vigente) setError('El PDF no está disponible temporalmente.'); });
     }).catch(() => { if (vigente) setError('No se pudo cargar la programación.'); });
     return () => { vigente = false; };
-  }, [repo, campanaInicial, tema]);
+  }, [repo, campanaInicial, tema, ensayo]);
 
   const [hoy] = momento;
   const actos = ordenarActos(datos?.actos || []).filter(acto => actoVigente(acto, momento));
