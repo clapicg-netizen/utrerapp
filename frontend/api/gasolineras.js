@@ -1,6 +1,10 @@
 // El Geoportal usa un identificador propio para Utrera, distinto del código INE.
 const MUNICIPALITY = '6152';
-const HOSTS = ['sedeaplicaciones.minetur.gob.es', 'energia.serviciosmin.gob.es'];
+// Mantener el presupuesto total por debajo de los 19 s del comparador.
+const HOSTS = [
+  { host: 'energia.serviciosmin.gob.es', timeoutMs: 14000 },
+  { host: 'sedeaplicaciones.minetur.gob.es', timeoutMs: 3000 },
+];
 const PATH = '/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipio/';
 const PRICE_FIELDS = {
   gasolina95: 'Precio Gasolina 95 E5',
@@ -41,11 +45,11 @@ function normalizeStation(raw) {
 }
 
 async function loadPrices() {
-  for (const host of HOSTS) {
+  for (const { host, timeoutMs } of HOSTS) {
     try {
       const response = await fetch('https://' + host + PATH + MUNICIPALITY, {
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(7500),
+        signal: AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
