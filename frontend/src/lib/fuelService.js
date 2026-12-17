@@ -1,3 +1,5 @@
+import officialSnapshot from './fuelOfficialSnapshot.json';
+
 export const fuelTypes = [
   { id: 'gasolina95', label: 'Gasolina 95 E5', shortLabel: 'Gasolina 95' },
   { id: 'diesel', label: 'Diésel A', shortLabel: 'Diésel A' },
@@ -51,38 +53,108 @@ function normalizeOfficial(data) {
   return { success: true, publishedAt: data.Fecha, stations };
 }
 
-async function onlyJson(url, options) {
-  const response = await fetch(url, { ...options, headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error('No se pudo consultar el Geoportal');
-  return response.json();
+const CACHE = 'utrerapp:gasolineras:ultima-consulta-miteco:v1';
+export const REQUEST_LIMIT_MS = 17000;
+export const retryFuelDelay = failures => failures ? Math.min(120000, 30000 * 2 ** (failures - 1)) : 300000;
+
+export function officialStamp(value) {
+  const match = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d):(\d\d)$/.exec(value || '');
+  if (!match) return 0;
+  const [, d, m, y, h, min, sec] = match;
+  const t = Date.UTC(+y, +m - 1, +d, +h, +min, +sec);
+  const a = new Date(t);
+  return a.getUTCDate() === +d && a.getUTCMonth() === +m - 1 && a.getUTCFullYear() === +y &&
+    a.getUTCHours() === +h && a.getUTCMinutes() === +min && a.getUTCSeconds() === +sec ? t : 0;
 }
 
-export async function getUtreraFuelPrices(signal) {
+export function validFuelData(data) {
+  return data?.success === true && officialStamp(data.publishedAt) > 0 && Array.isArray(data.stations) &&
+    data.stations.length > 0 && data.stations.length <= 100 &&
+    data.stations.every(s => s && s.id != null && typeof s.name === 'string' &&
+      ['address', 'locality', 'hours'].every(k => s[k] == null || typeof s[k] === 'string') &&
+      ['lat', 'lon'].every(k => s[k] == null || Number.isFinite(s[k])) &&
+      s.prices && Object.keys(PRICE_FIELDS).every(k => s.prices[k] == null ||
+        (Number.isFinite(s.prices[k]) && s.prices[k] > 0))) &&
+    ['gasolina95', 'diesel'].every(k => data.stations.some(s => s.prices[k] > 0));
+}
+
+let lastInMemory;
+export function getSavedFuelPrices() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(CACHE)); } catch {}
+  return [lastInMemory, saved, officialSnapshot].filter(validFuelData)
+    .sort((a, b) => officialStamp(b.publishedAt) - officialStamp(a.publishedAt))[0] || null;
+}
+
+function remember(data) {
+  lastInMemory = data;
+  try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch {}
+}
+
+export function getUtreraFuelPrices(signal, options = {}) {
+  const network = options.fetchImpl || fetch;
+  const timeoutMs = options.timeoutMs ?? REQUEST_LIMIT_MS;
+  const hedgeMs = options.hedgeMs ?? 1600;
   const controller = new AbortController();
-  const abort = () => controller.abort();
-  if (signal?.aborted) abort();
-  else signal?.addEventListener('abort', abort, { once: true });
-  const request = { signal: controller.signal };
-  // El Geoportal admite CORS. Desde algunas regiones del servidor no responde,
-  // por lo que el navegador consulta directamente sin credenciales ni ubicación.
-  const official = onlyJson(OFFICIAL_URL, { ...request, credentials: 'omit', referrerPolicy: 'no-referrer' })
-    .then(normalizeOfficial);
-  let timer;
-  const after = new Promise(resolve => { timer = setTimeout(resolve, 4000); });
-  const failed = official.then(() => after, () => undefined);
-  const fallback = Promise.race([after, failed]).then(async () => {
-    if (controller.signal.aborted) throw new Error('Consulta cancelada');
-    const data = await onlyJson(process.env.REACT_APP_GASOLINERAS_API_URL || '/api/gasolineras', request);
-    if (!data?.success || !Array.isArray(data.stations) || !data.stations.length || !data.publishedAt) {
-      throw new Error('Respuesta inválida');
+  return new Promise((resolve, reject) => {
+    let finished = false, startedDirect = false, remaining = 2, limit, hedge;
+    let stale = getSavedFuelPrices();
+    function finish(value, failed = false) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(limit);
+      clearTimeout(hedge);
+      signal?.removeEventListener('abort', canceled);
+      controller.abort();
+      if (failed) reject(value);
+      else resolve(value);
     }
-    return data;
+    function exhausted() {
+      if (stale) finish({ ...stale, stale: true });
+      else finish(new Error('El Geoportal no ha respondido a tiempo'), true);
+    }
+    function canceled() {
+      const error = new Error('Consulta cancelada');
+      error.name = 'AbortError';
+      finish(error, true);
+    }
+    function done(result, direct = false) {
+      if (finished) return;
+      remaining -= 1;
+      if (validFuelData(result)) {
+        const newer = !stale || officialStamp(result.publishedAt) >= officialStamp(stale.publishedAt);
+        if (newer && result.stale !== true) {
+          const saved = { success: true, publishedAt: result.publishedAt, stations: result.stations };
+          remember(saved);
+          finish({ ...saved, stale: false });
+          return;
+        }
+        if (newer) {
+          stale = result;
+          remember({ success: true, publishedAt: result.publishedAt, stations: result.stations });
+        }
+      }
+      if (!direct) startDirect();
+      if (remaining === 0) exhausted();
+    }
+    async function fetchJson(url, init) {
+      const response = await network(url, {
+        ...init, signal: controller.signal, headers: { Accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error('No se pudo consultar la fuente oficial');
+      return response.json();
+    }
+    function startDirect() {
+      if (startedDirect || finished) return;
+      startedDirect = true;
+      fetchJson(OFFICIAL_URL, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+        .then(normalizeOfficial).then(result => done(result, true), () => done(null, true));
+    }
+    if (signal?.aborted) { canceled(); return; }
+    signal?.addEventListener('abort', canceled, { once: true });
+    limit = setTimeout(exhausted, timeoutMs);
+    hedge = setTimeout(startDirect, hedgeMs);
+    fetchJson(process.env.REACT_APP_GASOLINERAS_API_URL || '/api/gasolineras')
+      .then(result => done(result), () => done(null));
   });
-  try {
-    return await Promise.any([official, fallback]);
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener('abort', abort);
-    controller.abort();
-  }
 }

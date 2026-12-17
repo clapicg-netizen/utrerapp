@@ -1,10 +1,10 @@
 // El Geoportal usa un identificador propio para Utrera, distinto del código INE.
 const MUNICIPALITY = '6152';
-// Mantener el presupuesto total por debajo de los 19 s del comparador.
-const HOSTS = [
-  { host: 'energia.serviciosmin.gob.es', timeoutMs: 14000 },
-  { host: 'sedeaplicaciones.minetur.gob.es', timeoutMs: 3000 },
-];
+const HOSTS = ['energia.serviciosmin.gob.es', 'sedeaplicaciones.minetur.gob.es'];
+const FETCH_LIMIT_MS = 14500;
+const HEDGE_MS = 1600;
+let lastValid = null;
+let inFlight = null;
 const PATH = '/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroMunicipio/';
 const PRICE_FIELDS = {
   gasolina95: 'Precio Gasolina 95 E5',
@@ -44,28 +44,63 @@ function normalizeStation(raw) {
   };
 }
 
-async function loadPrices() {
-  for (const { host, timeoutMs } of HOSTS) {
-    try {
-      const response = await fetch('https://' + host + PATH + MUNICIPALITY, {
-        headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const data = await response.json();
-      if (data.ResultadoConsulta !== 'OK' || !Array.isArray(data.ListaEESSPrecio)) {
-        throw new Error('Respuesta no válida');
-      }
-      return {
-        success: true,
-        publishedAt: data.Fecha || null,
-        stations: data.ListaEESSPrecio.map(normalizeStation).filter(Boolean),
-      };
-    } catch (error) {
-      console.warn('Geoportal MITECO', host, error.message);
-    }
+function normalizeResponse(data) {
+  if (data?.ResultadoConsulta !== 'OK' || !Array.isArray(data.ListaEESSPrecio) ||
+      !/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/.test(data.Fecha)) {
+    throw new Error('Respuesta no válida');
   }
-  return null;
+  const stations = data.ListaEESSPrecio.map(r => r && normalizeStation(r)).filter(Boolean);
+  if (!['gasolina95','diesel'].every(fuel => stations.some(station => station.prices[fuel] > 0))) {
+    throw new Error('Respuesta incompleta para Utrera');
+  }
+  return { success: true, publishedAt: data.Fecha, stations };
+}
+
+function stamp(value) {
+  const [d, m, y, h, min, sec] = value.match(/\d+/g).map(Number);
+  return Date.UTC(y, m - 1, d, h, min, sec);
+}
+
+function loadPrices() {
+  const controller = new AbortController();
+  return new Promise(resolve => {
+    let remaining = 2, done = false, secondary = false, limit, hedge;
+    const finish = value => {
+      if (done) return;
+      done = true;
+      clearTimeout(limit);
+      clearTimeout(hedge);
+      controller.abort();
+      resolve(value);
+    };
+    const tryHost = async host => {
+      try {
+        const response = await fetch('https://' + host + PATH + MUNICIPALITY, {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        finish(normalizeResponse(await response.json()));
+      } catch (error) {
+        if (done) return;
+        console.warn('Geoportal MITECO', host, error.message);
+        remaining--;
+        if (!remaining) finish(null);
+        else startSecondary();
+      }
+    };
+    const startSecondary = () => {
+      if (secondary || done) return;
+      secondary = true;
+      void tryHost(HOSTS[1]);
+    };
+    limit = setTimeout(() => {
+      console.warn('Geoportal MITECO: tiempo máximo de consulta agotado');
+      finish(null);
+    }, FETCH_LIMIT_MS);
+    hedge = setTimeout(startSecondary, HEDGE_MS);
+    void tryHost(HOSTS[0]);
+  });
 }
 
 module.exports = async function handler(req, res) {
@@ -75,11 +110,14 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ success: false, error: 'Método no permitido' });
   }
 
-  const prices = await loadPrices();
-  if (!prices) {
-    res.setHeader('Cache-Control', 'no-store');
-    return res.status(503).json({ success: false, error: 'Geoportal no disponible' });
+  if (!inFlight) inFlight = loadPrices().finally(() => { inFlight = null; });
+  const prices = await inFlight;
+  if (prices && (!lastValid || stamp(prices.publishedAt) >= stamp(lastValid.publishedAt))) {
+    lastValid = prices;
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=90, stale-while-revalidate=90');
+    return res.status(200).json({ ...prices, stale: false });
   }
-  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120');
-  return res.status(200).json(prices);
+  res.setHeader('Cache-Control', 'no-store');
+  if (lastValid) return res.status(200).json({ ...lastValid, stale: true });
+  return res.status(503).json({ success: false, error: 'Geoportal no disponible' });
 };

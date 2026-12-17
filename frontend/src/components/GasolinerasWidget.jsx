@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Clock, ExternalLink, MapPin, RefreshCw } from 'lucide-react';
-import { fuelTypes, getUtreraFuelPrices } from '../lib/fuelService';
+import { fuelTypes, getSavedFuelPrices, getUtreraFuelPrices, retryFuelDelay } from '../lib/fuelService';
 import './GasolinerasWidget.css';
 
 const euros = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
@@ -44,32 +44,62 @@ function Station({ station, fuel, minimum }) {
 export default function GasolinerasWidget() {
   const [fuel, setFuel] = useState('gasolina95');
   const [request, setRequest] = useState(0);
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(() => {
+    const saved = getSavedFuelPrices();
+    return saved ? { ...saved, stale: true } : null;
+  });
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    let canceled = false;
-    const timeout = setTimeout(() => controller.abort(), 19000);
-    setBusy(true);
-    getUtreraFuelPrices(controller.signal).then(result => {
-      if (canceled) return;
-      setData(result);
-      setError(false);
-    }).catch(() => {
-      if (!canceled) {
-        setData(null);
+    let canceled = false, running = false, timer, failures = 0, lastCheck = 0;
+    async function consultar() {
+      if (running || canceled) return;
+      clearTimeout(timer);
+      if (navigator.onLine === false || document.visibilityState === 'hidden') {
+        setBusy(false);
         setError(true);
+        timer = setTimeout(consultar, retryFuelDelay(1));
+        return;
       }
-    }).finally(() => {
-      clearTimeout(timeout);
-      if (!canceled) setBusy(false);
-    });
+      running = true;
+      setBusy(true);
+      try {
+        const result = await getUtreraFuelPrices(controller.signal);
+        if (canceled) return;
+        setData(result);
+        setError(false);
+        failures = result.stale ? failures + 1 : 0;
+      } catch {
+        if (canceled) return;
+        failures++;
+        setError(true);
+        setData(prior => prior ? { ...prior, stale: true } : null);
+      } finally {
+        if (!canceled) {
+          running = false;
+          lastCheck = Date.now();
+          setBusy(false);
+          timer = setTimeout(consultar, retryFuelDelay(failures));
+        }
+      }
+    }
+    function volver() {
+      if (document.visibilityState !== 'hidden' && Date.now() - lastCheck >= Math.min(retryFuelDelay(failures), 30000)) {
+        void consultar();
+      }
+    }
+    const online = () => { void consultar(); };
+    void consultar();
+    window.addEventListener('online', online);
+    document.addEventListener('visibilitychange', volver);
     return () => {
       canceled = true;
-      clearTimeout(timeout);
+      clearTimeout(timer);
       controller.abort();
+      window.removeEventListener('online', online);
+      document.removeEventListener('visibilitychange', volver);
     };
   }, [request]);
 
@@ -96,11 +126,15 @@ export default function GasolinerasWidget() {
         </button>
       </div>
       <div className="fuel-summary" role="status">
-        {busy ? <p>Consultando los precios oficiales…</p>
-          : error ? <p>No se han podido consultar los precios. Pulsa el botón de actualizar para reintentar.</p>
-          : !count ? <p>Sin precios publicados para {label} en Utrera.</p>
-          : <><p>{count === 1 ? '1 estación' : count + ' estaciones'} · De menor a mayor precio</p>
-            {data.publishedAt && <small>Fecha de la consulta oficial: {data.publishedAt}</small>}</>}
+        {data ? <>
+          {count > 0 ? <p>{count === 1 ? '1 estación' : count + ' estaciones'} · De menor a mayor precio</p>
+            : <p>Sin precios publicados para {label} en Utrera.</p>}
+          <small>{data.stale ? 'Última consulta oficial guardada: ' : 'Fecha de la consulta oficial: '}{data.publishedAt}</small>
+          {data.stale && <p>{busy ? 'Comprobando si hay precios nuevos…' : 'Se muestran precios guardados, no en directo. Volveremos a intentar la actualización automáticamente.'}</p>}
+          {!data.stale && busy && <small>Buscando actualizaciones…</small>}
+        </> : busy ? <p>Consultando los precios oficiales…</p>
+          : error ? <p>El Geoportal no está disponible. Se reintentará automáticamente.</p>
+          : <p>Sin precios publicados para {label} en Utrera.</p>}
       </div>
       {count > 0 && (
         <>
