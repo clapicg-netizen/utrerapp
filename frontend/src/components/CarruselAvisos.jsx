@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bell, ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 
-export default function CarruselAvisos() {
+export default function CarruselAvisos({ embebido = false }) {
   const [avisos, setAvisos] = useState([]);
   const [indice, setIndice] = useState(0);
   const pista = useRef(null);
@@ -38,9 +38,9 @@ export default function CarruselAvisos() {
   if (!avisos.length) return null;
 
   return (
-    <section className="mobile-notices" aria-labelledby="mobile-notices-title">
+    <section className="mobile-notices" aria-label={embebido ? 'Otros avisos ciudadanos' : undefined} aria-labelledby={embebido ? undefined : 'mobile-notices-title'}>
       <div className="mobile-notices__header">
-        <h2 id="mobile-notices-title"><Bell size={19} aria-hidden="true" /> Avisos de interés</h2>
+        {embebido ? <h3>Otros avisos ciudadanos</h3> : <h2 id="mobile-notices-title"><Bell size={19} aria-hidden="true" /> Avisos de interés</h2>}
         {avisos.length > 1 && (
           <div className="mobile-notices__controls">
             <button type="button" onClick={() => mover(-1)} disabled={indice === 0} aria-label="Aviso anterior" aria-controls="mobile-notices-track"><ChevronLeft size={19} aria-hidden="true" /></button>

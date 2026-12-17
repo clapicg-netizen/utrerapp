@@ -1,3 +1,4 @@
+import AvisoEstacionamientoNoel, { useDestacadoNoel } from '../avisos/AvisoEstacionamientoNoel';
 import AccesoNavidad from '../agenda/AccesoNavidad';
 import AccesoPapaNoel from '../agenda/AccesoPapaNoel';
 import { motorEnabled, motorUrl } from '../motor/Motor';
@@ -58,6 +59,7 @@ function ServiceCard({ service, onNavigate }) {
 export default function Home({ setPaginaActual }) {
   const [search, setSearch] = useState('');
   const photo = useHomePhoto();
+  const avisoDestacado = useDestacadoNoel();
   const [ads, setAds] = useState([]);
 
   useEffect(() => {
@@ -125,9 +127,11 @@ export default function Home({ setPaginaActual }) {
         </form>
         )}
       </header>
+      {avisoDestacado && marketEnabled && <MarketBanner />}
+      {avisoDestacado && <AvisoEstacionamientoNoel><CarruselAvisos embebido /></AvisoEstacionamientoNoel>}
       <AccesoNavidad abrir={() => setPaginaActual('navidad')} />
       <AccesoPapaNoel />
-        {marketEnabled && <MarketBanner />}
+      {!avisoDestacado && marketEnabled && <MarketBanner />}
 
       <section aria-labelledby="mobile-home-priorities">
         <h2 id="mobile-home-priorities">Servicios prioritarios</h2>
@@ -146,7 +150,7 @@ export default function Home({ setPaginaActual }) {
       </button>
       )}
 
-      <CarruselAvisos />
+      {!avisoDestacado && <CarruselAvisos />}
 
       <section aria-labelledby="mobile-home-other">
         <h2 id="mobile-home-other">Otros servicios</h2>

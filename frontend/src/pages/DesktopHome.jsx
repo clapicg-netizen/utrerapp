@@ -1,3 +1,4 @@
+import AvisoEstacionamientoNoel, { useDestacadoNoel } from '../avisos/AvisoEstacionamientoNoel';
 import AccesoNavidad from '../agenda/AccesoNavidad';
 import AccesoPapaNoel from '../agenda/AccesoPapaNoel';
 import { motorEnabled, motorUrl } from '../motor/Motor';
@@ -36,6 +37,7 @@ const services = [
 export default function DesktopHome({ onNavigate }) {
   const [query, setQuery] = useState('');
   const photo = useHomePhoto();
+  const avisoDestacado = useDestacadoNoel();
 
   function open(section, search = '') {
     window.scrollTo(0, 0);
@@ -90,9 +92,11 @@ export default function DesktopHome({ onNavigate }) {
         </div>
         <main className="desktop-home-shell desktop-home-body">
           {consoRedesign && <ConsoHomeCard searchExpanded onOpen={() => open('conso')} onSearch={value => open('market', value)} />}
+      {avisoDestacado && marketEnabled && <MarketBanner />}
+      {avisoDestacado && <AvisoEstacionamientoNoel />}
       <AccesoNavidad abrir={() => open('navidad')} />
       <AccesoPapaNoel />
-          {marketEnabled && <MarketBanner />}
+      {!avisoDestacado && marketEnabled && <MarketBanner />}
           <section className="desktop-home-section" aria-labelledby="desktop-home-featured">
             <h2 id="desktop-home-featured">Accesos directos</h2>
             <div className={motorEnabled ? "desktop-home-featured desktop-home-featured--four" : "desktop-home-featured"}>

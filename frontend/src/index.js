@@ -1,3 +1,4 @@
+import AvisoEstacionamientoNoel from '@/avisos/AvisoEstacionamientoNoel';
 import Motor, { motorEnabled } from "@/motor/Motor";
 import ConsoPreviewRoute, { consoPreviewViews } from "@/conso/ConsoPreviewRoute";
 import React from "react";
@@ -35,6 +36,9 @@ const esAdminMarketLocal = marketEnabled && !persistentMarket && esPanelAdmin &&
   new URLSearchParams(window.location.search).get('prueba') === 'utreramarket';
 
 function Page() {
+  if (window.location.pathname === '/' && params.get('aviso') === 'estacionamiento-cabalgata-2026') {
+    return <AvisoEstacionamientoNoel detalle />;
+  }
   if (hostedMarketPreview) {
     if (params.get('prueba') === 'utreramarket') return <MarketAdminPreview />;
     const view = params.get('vista');
