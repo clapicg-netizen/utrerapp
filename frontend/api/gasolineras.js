@@ -46,7 +46,7 @@ function normalizeStation(raw) {
 
 function normalizeResponse(data) {
   if (data?.ResultadoConsulta !== 'OK' || !Array.isArray(data.ListaEESSPrecio) ||
-      !/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/.test(data.Fecha)) {
+      !/^\d{2}\/\d{2}\/\d{4} \d{1,2}:\d{2}:\d{2}$/.test(data.Fecha)) {
     throw new Error('Respuesta no válida');
   }
   const stations = data.ListaEESSPrecio.map(r => r && normalizeStation(r)).filter(Boolean);

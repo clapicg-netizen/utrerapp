@@ -26,7 +26,7 @@ function readNumber(value) {
 
 function normalizeOfficial(data) {
   if (data?.ResultadoConsulta !== 'OK' || !Array.isArray(data.ListaEESSPrecio)
-    || !/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/.test(data.Fecha)) {
+    || !officialStamp(data.Fecha)) {
     throw new Error('Respuesta inválida del Geoportal');
   }
   const stations = data.ListaEESSPrecio.map(raw => {
@@ -58,7 +58,7 @@ export const REQUEST_LIMIT_MS = 17000;
 export const retryFuelDelay = failures => failures ? Math.min(120000, 30000 * 2 ** (failures - 1)) : 300000;
 
 export function officialStamp(value) {
-  const match = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d):(\d\d)$/.exec(value || '');
+  const match = /^(\d\d)\/(\d\d)\/(\d{4}) (\d{1,2}):(\d\d):(\d\d)$/.exec(value || '');
   if (!match) return 0;
   const [, d, m, y, h, min, sec] = match;
   const t = Date.UTC(+y, +m - 1, +d, +h, +min, +sec);
